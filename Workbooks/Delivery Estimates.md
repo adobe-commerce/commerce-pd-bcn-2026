@@ -159,6 +159,8 @@ Verify that the MCP tools are available by running `/mcp` in Claude Code. Check 
 
 Give the agent the API contract for context and prompt it to begin. Telling the agent to stop and ask questions helps you steer the implementation early.
 
+Before entering the prompt, switch Claude Code to **plan mode** by pressing `shift+tab`. In plan mode, the agent creates an implementation plan and waits for your approval before making any changes, giving you more control over the process.
+
 Enter the following prompt in Claude Code:
 
 ```text
@@ -365,7 +367,7 @@ Open your `config.json` file and verify that the values for `commerce-core-endpo
 
 ### Step 2: Provide the initial prompt
 
-With the service contract already in your project, prompt the agent to implement the storefront integration. The prompt includes instructions for the agent to stop and ask clarifying questions before proceeding, which ensures a planned approach to the implementation.
+With the service contract already in your project, prompt the agent to implement the storefront integration. Before entering the prompt, switch Claude Code to **plan mode** by pressing `shift+tab`. In plan mode, the agent creates an implementation plan and waits for your approval before making any changes.
 
 ```text
 I need to implement delivery date estimates on the storefront for an Adobe
