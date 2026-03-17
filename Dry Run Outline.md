@@ -85,7 +85,7 @@ Each use case includes both **backend (API) customization** and **storefront cus
 **High-level steps:**
 
 1. Bootstrap the Integration Starter Kit by running `aio commerce extensibility app-setup` and select **Integration Starter Kit** when prompted.
-2. Implement the Reviews and Q&A customization, integrating with the Dummy Reviews API contract.
+2. Implement the Reviews and Q&A customization, integrating with the [Dummy Reviews API contract](https://github.com/adobe-commerce/pd-bcn-2026-dummy-apis/blob/main/PRODUCT_RATINGS_AND_REVIEWS.md).
 3. Once verified and deployed, create a new API contract to share with the storefront agent.
 4. Implement the storefront customizations:
    - If you already have a storefront codebase, use the API contract from step 3 directly.
@@ -108,7 +108,13 @@ Each use case includes both **backend (API) customization** and **storefront cus
 
 **High-level steps:**
 
-Same as [Use Case 1](#use-case-1-implement-ratings-reviews-and-qa-for-each-product), but use the **Out of Stock Notifications** API and contract instead of Reviews and Q&A.
+1. Bootstrap the Integration Starter Kit by running `aio commerce extensibility app-setup` and select **Integration Starter Kit** when prompted.
+2. Implement the Out of Stock Notification customization, integrating with the [Dummy Stock Notifications API contract](https://github.com/adobe-commerce/pd-bcn-2026-dummy-apis/blob/main/STOCK_NOTIFICATIONS.md).
+3. Once verified and deployed, create a new API contract to share with the storefront agent.
+4. Implement the storefront customizations:
+   - If you already have a storefront codebase, use the API contract from step 3 directly.
+   - If not, create a new storefront by running `aio commerce extensibility app-setup` and select **AEM Commerce Boilerplate** when prompted.
+   - If you also need content, use the [Site Creator Tool](https://da.live/app/adobe-commerce/storefront-tools/tools/site-creator/site-creator#) instead.
 
 ---
 
@@ -126,4 +132,10 @@ Same as [Use Case 1](#use-case-1-implement-ratings-reviews-and-qa-for-each-produ
 
 **High-level steps:**
 
-Same as [Use Case 1](#use-case-1-implement-ratings-reviews-and-qa-for-each-product), but use the **Checkout Starter Kit** instead of the Integration Starter Kit, along with the Shipping Estimates API and contract.
+1. Bootstrap the Checkout Starter Kit by running `aio commerce extensibility app-setup` and select **Checkout Starter Kit** when prompted.
+2. Implement the Shipping Estimates customization, integrating with the [Dummy Shipping Estimates API contract](https://github.com/adobe-commerce/pd-bcn-2026-dummy-apis/blob/main/SHIPPING_ESTIMATES.md).
+3. Once verified and deployed, create a new API contract to share with the storefront agent.
+4. Implement the storefront customizations:
+   - If you already have a storefront codebase, use the API contract from step 3 directly.
+   - If not, create a new storefront by running `aio commerce extensibility app-setup` and select **AEM Commerce Boilerplate** when prompted.
+   - If you also need content, use the [Site Creator Tool](https://da.live/app/adobe-commerce/storefront-tools/tools/site-creator/site-creator#) instead.
