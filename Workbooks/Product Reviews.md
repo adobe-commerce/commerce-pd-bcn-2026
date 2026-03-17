@@ -118,7 +118,7 @@ claude
 Copy the provided `PRODUCT_RATINGS_AND_REVIEWS.md` file into your extension project so the agent can reference it:
 
 ```bash
-cp "API_Contracts/PRODUCT_RATINGS_AND_REVIEWS.md" extension/docs/PRODUCT_RATINGS_AND_REVIEWS.md
+cp API_Contracts/PRODUCT_RATINGS_AND_REVIEWS.md extension/docs/PRODUCT_RATINGS_AND_REVIEWS.md
 ```
 
 ### Step 4: Verify the API is reachable
