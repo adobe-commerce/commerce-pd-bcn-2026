@@ -60,6 +60,8 @@ Available at: https://pd-bcn-2026-dummy-apis.apimesh-adobe-test.workers.dev/
 
 ## Use Cases
 
+Each use case includes both **backend (API) customization** and **storefront customization**. The recommended approach is to complete the API customization first, create an API contract, and then use it with the storefront.
+
 | # | Use Case |
 |---|----------|
 | 1 | [Implement Ratings, Reviews and Q&A for each product](#use-case-1-implement-ratings-reviews-and-qa-for-each-product) |
@@ -80,6 +82,16 @@ Available at: https://pd-bcn-2026-dummy-apis.apimesh-adobe-test.workers.dev/
 | 2 | Dummy API Contract | [PRODUCT_RATINGS_AND_REVIEWS.md](https://github.com/adobe-commerce/pd-bcn-2026-dummy-apis/blob/main/PRODUCT_RATINGS_AND_REVIEWS.md) |
 | 3 | Workbook | [Product Reviews Extension](https://git.corp.adobe.com/AdobeDocs/commerce.en/blob/159f24d6b579d96193459ebf197d97672acb17ba/help/cloud-service/tutorials/product-reviews-extension.md) |
 
+**High-level steps:**
+
+1. Bootstrap the Integration Starter Kit by running `aio commerce extensibility app-setup` and select **Integration Starter Kit** when prompted.
+2. Implement the Reviews and Q&A customization, integrating with the Dummy Reviews API contract.
+3. Once verified and deployed, create a new API contract to share with the storefront agent.
+4. Implement the storefront customizations:
+   - If you already have a storefront codebase, use the API contract from step 3 directly.
+   - If not, create a new storefront by running `aio commerce extensibility app-setup` and select **AEM Commerce Boilerplate** when prompted.
+   - If you also need content, use the [Site Creator Tool](https://da.live/app/adobe-commerce/storefront-tools/tools/site-creator/site-creator#) instead.
+
 ---
 
 ### Use Case 2: Implement Out of Stock Notification for each product
@@ -94,6 +106,10 @@ Available at: https://pd-bcn-2026-dummy-apis.apimesh-adobe-test.workers.dev/
 | 2 | Dummy API Contract | [STOCK_NOTIFICATIONS.md](https://github.com/adobe-commerce/pd-bcn-2026-dummy-apis/blob/main/STOCK_NOTIFICATIONS.md) |
 | 3 | Workbook | [In-Stock Notification Extension](https://git.corp.adobe.com/AdobeDocs/commerce.en/blob/0e91d7d02ddb2921423378c93e7993832001af2d/help/cloud-service/tutorials/in-stock-notification-extension.md) |
 
+**High-level steps:**
+
+Same as [Use Case 1](#use-case-1-implement-ratings-reviews-and-qa-for-each-product), but use the **Out of Stock Notifications** API and contract instead of Reviews and Q&A.
+
 ---
 
 ### Use Case 3: Implement Shipping Estimates
@@ -107,3 +123,7 @@ Available at: https://pd-bcn-2026-dummy-apis.apimesh-adobe-test.workers.dev/
 | 1 | Common Artifacts | See [Common Artifacts](#common-artifacts) |
 | 2 | Dummy API Contract | [SHIPPING_ESTIMATES.md](https://github.com/adobe-commerce/pd-bcn-2026-dummy-apis/blob/main/SHIPPING_ESTIMATES.md) |
 | 3 | Workbook | [Delivery Estimates Extension](https://git.corp.adobe.com/AdobeDocs/commerce.en/blob/125b36a7cf861aaca72dbbb6ea31a5f1202896d9/help/cloud-service/tutorials/delivery-estimates-extension.md) |
+
+**High-level steps:**
+
+Same as [Use Case 1](#use-case-1-implement-ratings-reviews-and-qa-for-each-product), but use the **Checkout Starter Kit** instead of the Integration Starter Kit, along with the Shipping Estimates API and contract.
