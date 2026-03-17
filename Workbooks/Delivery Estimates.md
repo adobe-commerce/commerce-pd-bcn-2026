@@ -113,7 +113,7 @@ claude
 Copy the provided `SHIPPING_ESTIMATES.md` file into your extension project so the agent can reference it:
 
 ```bash
-cp /path/to/SHIPPING_ESTIMATES.md extension/docs/SHIPPING_ESTIMATES.md
+cp "API_Contracts/SHIPPING_ESTIMATES.md" extension/docs/SHIPPING_ESTIMATES.md
 ```
 
 ### Step 4: Verify the API is reachable

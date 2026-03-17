@@ -113,7 +113,7 @@ claude
 Copy the provided `STOCK_NOTIFICATIONS.md` file into your extension project so the agent can reference it:
 
 ```bash
-cp /path/to/STOCK_NOTIFICATIONS.md extension/docs/STOCK_NOTIFICATIONS.md
+cp "API_Contracts/STOCK_NOTIFICATIONS.md" extension/docs/STOCK_NOTIFICATIONS.md
 ```
 
 ### Step 4: Verify the API is reachable
