@@ -1,8 +1,8 @@
 # PD BCN 2026 - Dry Run Guide
 
-> **Disclaimer:** The workbooks are currently in draft and undergoing grammatical and editorial revisions. For the purposes of this dry run, please treat them as directional guidance and apply your best judgment where instructions may be incomplete or unclear.
+> **Disclaimer:** The workbooks are in draft -- treat them as directional guidance and use your best judgment where needed. They also contain Markdown templates, so exercise caution when copy-pasting from raw files. Both issues will be resolved before the actual lab, when the workbooks will be published as fully rendered documentation.
 >
-> Feedback collected from the dry run will be incorporated to finalize the workbooks into comprehensive, step-by-step guides for the actual lab session. Please note down any issues, suggestions, or areas of confusion as you work through the exercises and share them with us after the session.
+> Please note down any feedback and share it with us after the session.
 
 This guide is for dry run participants to follow the workbooks. There are **3 use cases**, each with its own workbook. Participants can try any use case.
 
