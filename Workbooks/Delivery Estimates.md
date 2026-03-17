@@ -34,6 +34,12 @@ The following artifacts are provided to you for this lab. You do not need to cre
 
 ## Setup
 
+### Prerequisites
+
+- **Claude Code CLI** — [Claude Code](https://docs.anthropic.com/en/docs/claude-code) is required and must be installed separately. It is not included in the setup script or the `app-setup` command. The configuration file is provided in this workbook; the API key will be distributed during the lab.
+- **Node.js 22**, npm 9+, and **Git** — Validated by the setup script in Step 1.
+- A **shopper account** — A registered customer in Commerce with a saved default shipping address. Delivery estimates on PDP and cart pages are only displayed for logged-in shoppers. Checkout displays estimates for all shoppers regardless of authentication status.
+
 ### Step 1: Run the setup script
 
 The `pd-bcn-setup.sh` script checks that Node.js 22, npm 9+, and Git are installed, then installs the Adobe I/O CLI and its required plugins (Commerce, Runtime, App Builder).
@@ -134,11 +140,6 @@ curl -X POST https://pd-bcn-2026-dummy-apis.apimesh-adobe-test.workers.dev/api/s
 ```
 
 You should receive a 200 response with an `estimates` array and a `best_estimation` object. If you get a 401 or 403, check that the `Authorization` header matches the key in `SHIPPING_ESTIMATES.md`.
-
-### Additional requirements
-
-- **Claude Code CLI** — Ensure [Claude Code](https://docs.anthropic.com/en/docs/claude-code) is installed and available in your terminal. This is the coding agent used throughout this lab.
-- A **shopper account** — a registered customer in Commerce with a saved default shipping address. Delivery estimates on PDP and Cart pages are only shown to logged-in shoppers. Checkout shows estimates for all shoppers regardless of authentication status.
 
 ---
 

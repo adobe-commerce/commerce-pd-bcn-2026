@@ -34,6 +34,11 @@ The following artifacts are provided to you for this lab. You do not need to cre
 
 ## Setup
 
+### Prerequisites
+
+- **Claude Code CLI** — [Claude Code](https://docs.anthropic.com/en/docs/claude-code) is required and must be installed separately. It is not included in the setup script or the `app-setup` command. The configuration file is provided in this workbook; the API key will be distributed during the lab.
+- **Node.js 22**, npm 9+, and **Git** — Validated by the setup script in Step 1.
+
 ### Step 1: Run the setup script
 
 The `pd-bcn-setup.sh` script checks that Node.js 22, npm 9+, and Git are installed, then installs the Adobe I/O CLI and its required plugins (Commerce, Runtime, App Builder).
@@ -126,10 +131,6 @@ curl "https://pd-bcn-2026-dummy-apis.apimesh-adobe-test.workers.dev/api/stock-no
 ```
 
 You should receive a JSON response with `"success": true` and a `result` object showing the subscription status for that SKU and email. If you get a 401 or 403, check that the `Authorization` header matches the key in `STOCK_NOTIFICATIONS.md`.
-
-### Additional requirements
-
-- **Claude Code CLI** — Ensure [Claude Code](https://docs.anthropic.com/en/docs/claude-code) is installed and available in your terminal. This is the coding agent used throughout this lab.
 
 ---
 
