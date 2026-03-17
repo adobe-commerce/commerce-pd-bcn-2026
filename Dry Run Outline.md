@@ -31,7 +31,7 @@ where `XX` is your assigned number from `01` to `15`.
 
 ### 3. Storefront Site
 
-**Created during the lab.** You will create your storefront site as part of the workbook.
+**Created during the lab.** You will create your storefront site using the [Site Creator Tool](https://da.live/app/adobe-commerce/storefront-tools/tools/site-creator/site-creator#) as part of the workbook.
 
 ### 4. Claude Code Config
 
