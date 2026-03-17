@@ -11,13 +11,46 @@ This guide is for dry run participants to follow the workbooks. There are **3 us
 
 ## Common Artifacts
 
-| # | Artifact | Details |
-|---|----------|---------|
-| 1 | Dev Console Project | Adobe Developer Console project |
-| 2 | ACCS Instance | Adobe Commerce Cloud Service instance |
-| 3 | Storefront Site | Your storefront site |
-| 4 | Claude Code Config | Claude Code configuration |
-| 5 | Dummy API Swagger | https://pd-bcn-2026-dummy-apis.apimesh-adobe-test.workers.dev/ |
+### 1. Dev Console Project
+
+**Pre-provisioned.** Each participant has their own project. Projects follow the naming convention:
+
+```
+DRYRUN PD 26 BCN XX
+```
+
+where `XX` is your assigned number from `01` to `15`.
+
+### 2. ACCS Instance
+
+**Created during the lab.** You will set up your own Adobe Commerce Cloud Service instance as part of the workbook.
+
+### 3. Storefront Site
+
+**Created during the lab.** You will create your storefront site as part of the workbook.
+
+### 4. Claude Code Config
+
+Save the following configuration to `.claude/settings.local.json` in your project directory:
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_USE_FOUNDRY": "1",
+    "ANTHROPIC_FOUNDRY_API_KEY": "<API_KEY>",
+    "ANTHROPIC_FOUNDRY_RESOURCE": "commerce-labs-resource",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-4-6",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-4-5",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-4-6"
+  }
+}
+```
+
+> **Note:** The `API_KEY` will be provided during the lab.
+
+### 5. Dummy API Swagger
+
+Available at: https://pd-bcn-2026-dummy-apis.apimesh-adobe-test.workers.dev/
 
 ---
 
