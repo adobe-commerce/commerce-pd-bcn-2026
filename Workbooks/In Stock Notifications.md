@@ -38,6 +38,17 @@ The following artifacts are provided to you for this lab. You do not need to cre
 
 The `pd-bcn-setup.sh` script checks that Node.js 22, npm 9+, and Git are installed, then installs the Adobe I/O CLI and its required plugins (Commerce, Runtime, App Builder).
 
+> **Tip:** The Adobe I/O CLI tooling requires Node.js 22. If you have a different version installed (such as Node.js 24), use a version manager to switch. [n](https://www.npmjs.com/package/n) and [nvm](https://github.com/nvm-sh/nvm) are popular options:
+>
+> ```bash
+> # Using n
+> n 22
+>
+> # Using nvm
+> nvm install 22
+> nvm use 22
+> ```
+
 ```bash
 bash pd-bcn-setup.sh
 ```
@@ -59,7 +70,7 @@ bash pd-bcn-setup.sh --skip-prereqs
 
 ### Step 2: Set up the Integration Starter Kit
 
-The `aio commerce extensibility app-setup` command handles the entire project setup in one step. It logs you in to Adobe I/O, prompts you to select your organization, project, and workspace, clones the starter kit, connects the local workspace to the Dev Console workspace, configures `.env` with the necessary fields, subscribes to required services, installs AI coding tools for your IDE, and runs `npm install`.
+The `aio commerce extensibility app-setup` command handles the entire project setup in one step. It prompts you to select a starter kit, project directory name, and coding agent, logs you in to Adobe I/O, lets you select your organization, project, and workspace, then clones the starter kit, connects the local workspace to the Dev Console workspace, configures `.env` with the necessary fields, subscribes to required services, installs AI coding tools, and runs `npm install`.
 
 ```bash
 aio commerce extensibility app-setup
@@ -67,12 +78,35 @@ aio commerce extensibility app-setup
 
 When prompted:
 
-1. **Select your organization, project, and workspace** — Choose the Dev Console project that matches your seat number. For example, if your seat number is **07**, select the project named **PD 26 BCN 07**.
-2. **Select the starter kit** — Choose **Integration Starter Kit**.
-3. **Enter a folder name** — Use `extension`.
-4. **Select your coding agent** — Choose your preferred IDE/agent.
+1. **Select the starter kit** — Choose **Integration Starter Kit**.
+2. **Enter a folder name** — Use `extension`.
+3. **Select your coding agent** — Choose **Claude Code**.
+4. **AIO Login** — If not already logged in, the command opens a browser window for Adobe I/O authentication. Complete the login to proceed.
+5. **Select your organization, project, and workspace** — Choose the Dev Console project that matches your seat number. For example, if your seat number is **07**, select the project named **PD 26 BCN 07**.
 
-After the command completes, restart your IDE so the agent loads the new MCP tools and skills.
+After the command completes, save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_USE_FOUNDRY": "1",
+    "ANTHROPIC_FOUNDRY_API_KEY": "<API_KEY>",
+    "ANTHROPIC_FOUNDRY_RESOURCE": "commerce-labs-resource",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-4-6",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-4-5",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-4-6"
+  }
+}
+```
+
+> **Note:** The `API_KEY` will be provided during the lab.
+
+Then start Claude Code in the project directory:
+
+```bash
+cd extension
+claude
+```
 
 ### Step 3: Copy the API contract into your project
 
@@ -95,7 +129,7 @@ You should receive a JSON response with `"success": true` and a `result` object 
 
 ### Additional requirements
 
-- An **AI-assisted IDE** — [Cursor](https://cursor.com/download) is recommended. Other IDEs (Claude Code, Gemini CLI, Copilot) work but may require prompt adjustments.
+- **Claude Code CLI** — Ensure [Claude Code](https://docs.anthropic.com/en/docs/claude-code) is installed and available in your terminal. This is the coding agent used throughout this lab.
 
 ---
 
@@ -105,13 +139,11 @@ This section guides you through developing the App Builder middleware for the in
 
 ### Step 1: Provide the initial prompt
 
-Navigate to the MCP settings in your coding agent. For example, in Cursor, go to **Cursor > Settings > Cursor Settings > Tools & MCP**. Verify that the `commerce-extensibility` toolset is enabled without errors. If you see errors, toggle the toolset off and on.
-
-If you have any documentation added to Cursor's context, disable it. Navigate to **Cursor > Settings > Cursor Settings > Indexing & Docs** and delete any documentation listed.
+Verify that the MCP tools are available by running `/mcp` in Claude Code. Check that the `commerce-extensibility` server is listed and shows a `connected` status. If you see errors, try restarting Claude Code.
 
 Give the agent the API contract for context and prompt it to begin. Telling the agent to stop and ask questions helps you steer the implementation early.
 
-Enter the following prompt in the agent's chat window:
+Enter the following prompt in Claude Code:
 
 ```text
 I want to build an Adobe Commerce as a Cloud Service extension that acts as a
@@ -180,7 +212,7 @@ The agent generates requirements and architecture documents for you to review. V
 - **A scheduled check-stock action** as a fallback that periodically queries Commerce for stock status and triggers notifications for restocked products
 - **Server-side authentication** — the extension adds the `Authorization: Bearer` header to all outbound requests to the external API
 
-> **Note:** AI agents are non-deterministic and their behaviors differ depending on the model and IDE. You may get a different set of questions that produce a different set of requirements and architecture. If so, try to steer the agent in a direction such that the implementation closely matches what is presented in this workbook before proceeding.
+> **Note:** AI agents are non-deterministic and their behaviors differ depending on the model and coding agent. You may get a different set of questions that produce a different set of requirements and architecture. If so, try to steer the agent in a direction such that the implementation closely matches what is presented in this workbook before proceeding.
 
 ### Step 4: Select an implementation plan
 
@@ -306,10 +338,11 @@ aio commerce extensibility app-setup
 
 When prompted:
 
-1. **Select your organization, project, and workspace** — Use the same seat-number project as the extension.
-2. **Select the starter kit** — Choose **Storefront (AEM Boilerplate Commerce)**.
-3. **Enter a folder name** — Use `storefront`.
-4. **Select your coding agent** — Choose your preferred IDE/agent.
+1. **Select the starter kit** — Choose **Storefront (AEM Boilerplate Commerce)**.
+2. **Enter a folder name** — Use `storefront`.
+3. **Select your coding agent** — Choose **Claude Code**.
+4. **AIO Login** — If not already logged in, the command opens a browser window for Adobe I/O authentication.
+5. **Select your organization, project, and workspace** — Use the same seat-number project as the extension.
 
 After the command completes, copy the `OUT_OF_STOCK_NOTIFICATION_CONTRACT.md` file (generated in the extension section) into your storefront project:
 
@@ -317,7 +350,12 @@ After the command completes, copy the `OUT_OF_STOCK_NOTIFICATION_CONTRACT.md` fi
 cp extension/docs/OUT_OF_STOCK_NOTIFICATION_CONTRACT.md storefront/docs/OUT_OF_STOCK_NOTIFICATION_CONTRACT.md
 ```
 
-Restart your IDE and open the `storefront` folder.
+Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then start Claude Code:
+
+```bash
+cd storefront
+claude
+```
 
 ### Step 1: Validate the environment
 
@@ -332,7 +370,7 @@ Open your `config.json` file and verify that the values for `commerce-core-endpo
 
 ### Step 2: Provide the initial prompt
 
-With the service contract already in your project, prompt the agent to create the UI on the product details page. Use **Plan** mode if available in your agent, to prevent the agent from proceeding without a plan.
+With the service contract already in your project, prompt the agent to create the UI on the product details page. The prompt includes instructions for the agent to use the project manager skill, which triggers a phased planning workflow before implementation.
 
 ```text
 Analyze @docs/OUT_OF_STOCK_NOTIFICATION_CONTRACT.md. Add a form for subscribing
@@ -384,7 +422,7 @@ The agent updates the requirements document for you to review. Verify that:
 - The API integration uses the base URL from a global placeholder.
 - Success and error states are handled according to the contract (200, 400, 401, 403).
 
-> **Note:** AI agents are non-deterministic and their behaviors differ depending on the model and IDE. You may get a different set of questions that produce a different set of requirements and architecture. If so, try to steer the agent in a direction such that the implementation closely matches what is presented in this workbook before proceeding.
+> **Note:** AI agents are non-deterministic and their behaviors differ depending on the model and coding agent. You may get a different set of questions that produce a different set of requirements and architecture. If so, try to steer the agent in a direction such that the implementation closely matches what is presented in this workbook before proceeding.
 
 During **Phase 2 (Architectural Planning)**, the agent researches documentation and your codebase before proposing an architecture. Expect the agent to:
 
