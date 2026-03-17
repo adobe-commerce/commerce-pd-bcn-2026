@@ -326,13 +326,13 @@ Open your `config.json` file and verify that the values for `commerce-core-endpo
 
 ### Step 2: Provide the initial prompt
 
-With the API contract already in your project, prompt the agent to implement the product review block. The prompt includes instructions for the agent to use the project manager skill, which triggers a phased planning workflow before implementation.
+With the API contract already in your project, prompt the agent to implement the product review feature. The prompt includes instructions for the agent to use the project manager skill, which triggers a phased planning workflow before implementation.
 
 ```text
-Analyze @docs/PRODUCT_RATINGS_AND_REVIEWS.md and build a product review block
-using the API specified in the contract. The block displays both reviews and Q&A
-content on the product detail page, with forms for shoppers to submit reviews,
-questions, and answers. Use the project manager skill to plan this implementation.
+Analyze @docs/PRODUCT_RATINGS_AND_REVIEWS.md and update the product details block
+using the API specified in the contract to render a new section with data from that API. The new data should render both reviews and Q&A
+content at the bottom of the product detail page, with forms for shoppers to submit reviews,
+questions, and answers. Use the project manager skill to plan this implementation. DO NOT create a new content block for this feature, this implementation should be an update to the existing product details block.
 ```
 
 > **Tip:** Specifically requesting to use the project manager skill triggers the phased workflow that helps you steer the implementation. This ensures key assumptions and missing requirements are identified early in the process.
