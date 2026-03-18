@@ -19,6 +19,7 @@ Each participant is assigned a **seat number** (01–35). Use your seat number t
 |----------|-------------------|--------------------|
 | Dev Console project | `PD 26 BCN XX` | `PD 26 BCN 07` |
 | ACCS instance | `PDBCNXX` | `PDBCN07` |
+| Adobe I/O email | `pd-bcn-XX@adobeeventlab.com` | `pd-bcn-07@adobeeventlab.com` |
 
 The following artifacts are provided to you for this lab. You do not need to create them yourself.
 
@@ -73,9 +74,27 @@ If your prerequisites are already satisfied and you only need the CLI tooling, s
 bash pd-bcn-setup.sh --skip-prereqs
 ```
 
-### Step 2: Set up the Integration Starter Kit
+### Step 2: Log in to Adobe I/O
 
-The `aio commerce extensibility app-setup` command handles the entire project setup in one step. It prompts you to select a starter kit, project directory name, and coding agent, logs you in to Adobe I/O, lets you select your organization, project, and workspace, then clones the starter kit, connects the local workspace to the Dev Console workspace, configures `.env` with the necessary fields, subscribes to required services, installs AI coding tools, and runs `npm install`.
+After the setup script completes, log in to Adobe I/O using the CLI:
+
+```bash
+aio auth login --force
+```
+
+This opens a browser window for authentication. Complete the following steps:
+
+1. Enter your assigned email (`pd-bcn-XX@adobeeventlab.com`) and the password provided during the lab.
+2. If prompted to add a mobile number, click **Not now** to skip.
+3. You are presented with two profiles — select **Adobe Commerce Labs** to proceed.
+
+Once the CLI confirms a successful login, open the [Adobe Developer Console](http://developer.adobe.com/console/home) in your browser to verify the login. If the console does not recognize your session, run `aio auth login --force` again.
+
+If the Developer Console displays a modal to accept terms and conditions, review and accept them to continue.
+
+### Step 3: Set up the Integration Starter Kit
+
+The `aio commerce extensibility app-setup` command handles the entire project setup in one step. It prompts you to select a starter kit, project directory name, and coding agent, lets you select your organization, project, and workspace, then clones the starter kit, connects the local workspace to the Dev Console workspace, configures `.env` with the necessary fields, subscribes to required services, installs AI coding tools, and runs `npm install`.
 
 ```bash
 aio commerce extensibility app-setup
@@ -86,8 +105,7 @@ When prompted:
 1. **Select the starter kit** — Choose **Integration Starter Kit**.
 2. **Enter a folder name** — Use `extension`.
 3. **Select your coding agent** — Choose **Claude Code**.
-4. **AIO Login** — If not already logged in, the command opens a browser window for Adobe I/O authentication. Complete the login to proceed.
-5. **Select your organization, project, and workspace** — Choose the Dev Console project that matches your seat number. For example, if your seat number is **07**, select the project named **PD 26 BCN 07**.
+4. **Select your organization, project, and workspace** — Choose the Dev Console project that matches your seat number. For example, if your seat number is **07**, select the project named **PD 26 BCN 07**.
 
 After the command completes, save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
 
@@ -113,7 +131,7 @@ cd extension
 claude
 ```
 
-### Step 3: Copy the API contract into your project
+### Step 4: Copy the API contract into your project
 
 Copy the provided `PRODUCT_RATINGS_AND_REVIEWS.md` file into your extension project so the agent can reference it:
 
@@ -121,7 +139,7 @@ Copy the provided `PRODUCT_RATINGS_AND_REVIEWS.md` file into your extension proj
 cp API_Contracts/PRODUCT_RATINGS_AND_REVIEWS.md extension/docs/PRODUCT_RATINGS_AND_REVIEWS.md
 ```
 
-### Step 4: Verify the API is reachable
+### Step 5: Verify the API is reachable
 
 Refer to `PRODUCT_RATINGS_AND_REVIEWS.md` for the full API contract, authentication details, and example requests. Run a quick test to confirm connectivity:
 
@@ -300,8 +318,7 @@ When prompted:
 1. **Select the starter kit** — Choose **Storefront (AEM Boilerplate Commerce)**.
 2. **Enter a folder name** — Use `storefront`.
 3. **Select your coding agent** — Choose **Claude Code**.
-4. **AIO Login** — If not already logged in, the command opens a browser window for Adobe I/O authentication.
-5. **Select your organization, project, and workspace** — Use the same seat-number project as the extension.
+4. **Select your organization, project, and workspace** — Use the same seat-number project as the extension.
 
 After the command completes, copy the `PRODUCT_RATINGS_AND_REVIEWS.md` file from the extension project into your storefront project:
 
