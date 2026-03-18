@@ -85,12 +85,10 @@ aio auth login --force
 This opens a browser window for authentication. Complete the following steps:
 
 1. Enter your assigned email (`pd-bcn-XX@adobeeventlab.com`) and the password provided during the lab.
-2. If prompted to add a mobile number, click **Not now** to skip.
+2. If prompted to add a mobile number or a backup email for password recovery, click **Not now** to skip.
 3. You are presented with two profiles — select **Adobe Commerce Labs** to proceed.
 
-Once the CLI confirms a successful login, open the [Adobe Developer Console](http://developer.adobe.com/console/home) in your browser to verify the login. If the console does not recognize your session, run `aio auth login --force` again.
-
-If the Developer Console displays a modal to accept terms and conditions, review and accept them to continue.
+Once the CLI confirms a successful login, open the [Adobe Developer Console](https://developer.adobe.com/console/1899289/home/terms) in your browser. If you have not yet accepted the terms and conditions, a modal appears — review and accept to continue. If you have already accepted, the console loads the home page directly. If the console does not recognize your session, run `aio auth login --force` again.
 
 ### Step 3: Set up the Integration Starter Kit
 
