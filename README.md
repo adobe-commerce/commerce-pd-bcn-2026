@@ -1,78 +1,77 @@
-# PD BCN Commerce Workshop Setup
+# PD BCN 2026 — AI-Assisted Commerce Extension Lab
 
-This repository contains a setup script for the Partner Day Barcelona workshop that automates the installation and configuration of required tools.
+This lab walks you through building Adobe Commerce as a Cloud Service extensions using AI-assisted development tools. Each use case covers an App Builder extension (backend) and a storefront integration (frontend) using Claude Code CLI as the coding agent.
 
 ## Prerequisites
 
-- **Node.js** version 22 (any minor/patch version)
-- **npm** version 9 or higher
-- **git** installed and configured
+- **Node.js 22** — Required by the Adobe I/O CLI tooling. Use [n](https://www.npmjs.com/package/n) or [nvm](https://github.com/nvm-sh/nvm) to switch versions if needed.
+- **npm 9+** and **Git**
+- **Claude Code CLI** — Install [Claude Code](https://docs.anthropic.com/en/docs/claude-code) before starting the lab. It is not installed by the setup script or `app-setup`.
 
-## What This Script Does
+## Provided resources
 
-The setup script performs the following tasks in order:
+Each participant is assigned a **seat number** (01–35). Use it to identify your resources:
 
-1. **Prerequisite Checks** - Verifies that git, Node.js 22, and npm 9+ are installed
-2. **Adobe I/O CLI Installation** - Installs the Adobe I/O CLI globally
-3. **Plugin Installation** - Installs Commerce, Runtime, and App Dev plugins for Adobe I/O CLI
-4. **Config Reset** - Clears existing Adobe I/O CLI configuration
+| Resource | Naming convention | Example (seat 07) |
+|----------|-------------------|--------------------|
+| Dev Console project | `PD 26 BCN XX` | `PD 26 BCN 07` |
+| ACCS instance | `PDBCNXX` | `PDBCN07` |
+| Adobe I/O email | `pd-bcn-XX@adobeeventlab.com` | `pd-bcn-07@adobeeventlab.com` |
 
-## Usage
+The password and Claude Code API key are provided during the lab.
 
-### macOS/Linux
+## Getting started
 
-#### Standard Setup (with prerequisite checks)
+### 1. Run the setup script
 
-```bash
-./pd-bcn-setup.sh
-```
+The setup script validates prerequisites and installs the Adobe I/O CLI with its required plugins.
 
-#### Skip Prerequisite Checks
-
-If you're certain your environment meets the requirements, you can skip the prerequisite checks:
+**macOS/Linux:**
 
 ```bash
-./pd-bcn-setup.sh --skip-prereqs
+bash pd-bcn-setup.sh
 ```
 
-### Windows (PowerShell)
-
-#### Standard Setup (with prerequisite checks)
+**Windows (PowerShell):**
 
 ```powershell
 .\pd-bcn-setup.ps1
 ```
 
-#### Skip Prerequisite Checks
+To skip prerequisite checks:
 
-```powershell
+```bash
+# macOS/Linux
+bash pd-bcn-setup.sh --skip-prereqs
+
+# Windows
 .\pd-bcn-setup.ps1 -SkipPrereqs
 ```
 
-**Note for Windows users:** You may need to enable script execution in PowerShell. Run PowerShell as Administrator and execute:
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+### 2. Log in to Adobe I/O
+
+```bash
+aio auth login --force
 ```
 
-## Script Options
+Follow the browser prompts: enter your assigned email and lab password, skip optional mobile/email recovery prompts, and select the **Adobe Commerce Labs** profile. Then open the [Adobe Developer Console](https://developer.adobe.com/console/1899289/home) to verify login and accept terms and conditions if prompted.
 
-### macOS/Linux
-- `--skip-prereqs` - Skip the prerequisite version checks for Node.js, npm, and git
+### 3. Follow your assigned workbook
 
-### Windows (PowerShell)
-- `-SkipPrereqs` - Skip the prerequisite version checks for Node.js, npm, and git
+Open the workbook for your assigned use case and follow the steps from **Step 3** onward (the setup script and login steps above cover Steps 1–2).
 
-## What Gets Installed
-
-- **Adobe I/O CLI** (`@adobe/aio-cli`)
-- **Commerce Plugin** for Adobe I/O CLI
-- **Runtime Plugin** for Adobe I/O CLI (`@adobe/aio-cli-plugin-runtime`)
-- **App Dev Plugin** for Adobe I/O CLI (`@adobe/aio-cli-plugin-app-dev`)
+| # | Use case | Workbook |
+|---|----------|----------|
+| 1 | Product Reviews & Q&A | [Product Reviews](Workbooks/Product%20Reviews.md) |
+| 2 | In-Stock Notifications | [In Stock Notifications](Workbooks/In%20Stock%20Notifications.md) |
+| 3 | Delivery Estimates | [Delivery Estimates](Workbooks/Delivery%20Estimates.md) |
 
 ## Troubleshooting
 
-If you encounter issues:
-
-1. Ensure you have the correct Node.js and npm versions installed
-2. Check that you have proper git credentials configured
-3. Try running with `--skip-prereqs` (macOS/Linux) or `-SkipPrereqs` (Windows) if you've already verified your prerequisites manually
+| Issue | Resolution |
+|-------|------------|
+| Setup script fails on Node.js version | Install Node.js 22 using `n 22` or `nvm install 22 && nvm use 22`. |
+| `aio auth login` does not open a browser | Ensure you have a default browser configured. Copy the URL from the terminal output and open it manually. |
+| Developer Console shows no projects | Verify you selected the **Adobe Commerce Labs** profile during login. Run `aio auth login --force` to re-authenticate. |
+| `app-setup` fails with authentication errors | Run `aio auth login --force` before retrying. |
+| Permission denied running the setup script | Make the script executable: `chmod +x pd-bcn-setup.sh` |
