@@ -407,7 +407,7 @@ Create `storefront/config.json` if it is missing, or update it so `public.defaul
         "cs": {
           "Magento-Store-View-Code": "default",
           "Magento-Website-Code": "base",
-          "Magento-Store-Code": "main_website_store"
+          "Magento-Store-Code": "default"
         }
       }
     }
