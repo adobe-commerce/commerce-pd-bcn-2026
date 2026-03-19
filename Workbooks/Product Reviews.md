@@ -127,7 +127,7 @@ After the command completes, save the following Claude Code configuration to `.c
 Then, from the `commerce-pd-bcn-2026` directory, create a symlink so Claude Code uses the agent instructions:
 
 ```bash
-ln -s extension/AGENTS.md extension/CLAUDE.md
+ln -s AGENTS.md extension/CLAUDE.md
 ```
 
 ### Step 4: Copy the API contract into your project
@@ -383,7 +383,7 @@ After the command completes, save the following Claude Code configuration to `.c
 Then, from the `commerce-pd-bcn-2026` directory, create a symlink so Claude Code uses the agent instructions:
 
 ```bash
-ln -s storefront/AGENTS.md storefront/CLAUDE.md
+ln -s AGENTS.md storefront/CLAUDE.md
 ```
 
 Copy the `STOREFRONT_INTEGRATION_GUIDE.md` file from the extension project into your storefront project (this guide was produced in Step 7 of the extension section):
