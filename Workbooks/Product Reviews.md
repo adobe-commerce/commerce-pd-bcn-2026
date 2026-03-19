@@ -395,12 +395,23 @@ cp extension/docs/STOREFRONT_INTEGRATION_GUIDE.md storefront/docs/STOREFRONT_INT
 
 ### Step 1: Validate the environment
 
-Create `storefront/config.json` if it is missing, or update it so `commerce-core-endpoint` and `commerce-endpoint` match your lab GraphQL URL. Replace `<your-instance-id>` with your Commerce instance id.
+Create `storefront/config.json` if it is missing, or update it so `public.default.commerce-core-endpoint` and `public.default.commerce-endpoint` use your lab GraphQL URLs. Replace `<your-instance-id>` in both URLs with your Commerce instance id.
 
 ```json
 {
-  "commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
-  "commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql"
+  "public": {
+    "default": {
+      "commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
+      "commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
+      "headers": {
+        "cs": {
+          "Magento-Store-View-Code": "default",
+          "Magento-Website-Code": "base",
+          "Magento-Store-Code": "main_website_store"
+        }
+      }
+    }
+  }
 }
 ```
 
