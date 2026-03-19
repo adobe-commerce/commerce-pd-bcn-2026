@@ -582,6 +582,7 @@ Use the following tips if you encounter issues during the lab.
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
+| Block fails to load with Access-Control-Allow-Origin CORS error in the browser console | The App Builder action manually sets `Access-Control-Allow-Origin`: `*` in its response headers, but the App Builder web action runtime also adds the same header automatically. Browsers reject responses with duplicate CORS headers (`*,*`). | Remove the manual `Access-Control-Allow-Origin`: `*` entry from the headers object in every action's response. The runtime adds it automatically — setting it explicitly creates the duplicate. Redeploy all affected actions after the change. |
 | Block does not render on test page | The block element is nested inside an extra `div`, so after `decorateSections` the block selector (`div.section > div > div`) does not match. | Make the block a direct child of the section. Structure: `section > div.product-review` (or equivalent block class). Avoid `section > div > div.product-review`. |
 | Invalid CSS tokens | The block uses design tokens that do not exist in `styles/styles.css` (for example, `--color-error-100`, `--type-detail-font-size`). | Ask the agent to validate tokens against the project's `styles/styles.css` and replace invalid tokens with existing ones (for example, `--color-alert-*`, `--type-details-caption-*`). |
 
