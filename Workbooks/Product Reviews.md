@@ -124,6 +124,11 @@ After the command completes, save the following Claude Code configuration to `.c
 
 > **Note:** The `API_KEY` will be provided during the lab.
 
+Then, from the `commerce-pd-bcn-2026` directory, create a symlink so Claude Code uses the agent instructions:
+
+```bash
+ln -s extension/AGENTS.md extension/CLAUDE.md
+```
 
 ### Step 4: Copy the API contract into your project
 
