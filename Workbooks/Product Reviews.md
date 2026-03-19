@@ -124,12 +124,6 @@ After the command completes, save the following Claude Code configuration to `.c
 
 > **Note:** The `API_KEY` will be provided during the lab.
 
-Then start Claude Code in the project directory:
-
-```bash
-cd extension
-claude
-```
 
 ### Step 4: Copy the API contract into your project
 
@@ -155,6 +149,15 @@ You should receive a JSON response with `"success": true` and a list of reviews 
 ## Extension development
 
 This section guides you through developing an extension to submit and view product review and Q&A content for storefronts with an Adobe Commerce as a Cloud Service backend using AI-assisted development tools. The extension integrates with the external API defined in `PRODUCT_RATINGS_AND_REVIEWS.md` and exposes public REST endpoints that the storefront can call.
+
+### Step 0: 
+Start Claude Code in the project directory:
+
+```bash
+cd extension
+claude
+```
+
 
 ### Step 1: Provide the initial prompt
 
