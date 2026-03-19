@@ -173,7 +173,7 @@ When prompted:
 
    ```
    Memory files · /memory
-   └ CLAUDE.md: 9.8k tokens
+   └ CLAUDE.md
    ```
 
 2. **Skills** installed earlier (Project skills):
@@ -182,13 +182,13 @@ When prompted:
    Skills · /skills
 
    Project
-   └ product-manager: 55 tokens
-   └ devops-engineer: 55 tokens
-   └ architect: 54 tokens
-   └ technical-writer: 51 tokens
-   └ developer: 50 tokens
-   └ tutor: 49 tokens
-   └ tester: 46 tokens
+   └ product-manager
+   └ devops-engineer
+   └ architect
+   └ technical-writer
+   └ developer
+   └ tutor
+   └ tester
    ```
 
 3. **commerce-extensibility MCP** tools under Available:
@@ -433,7 +433,7 @@ When prompted:
 
    ```
    Memory files · /memory
-   └ CLAUDE.md: 9.8k tokens
+   └ CLAUDE.md
    ```
 
 2. **Skills** (Project skills for the storefront):
@@ -442,12 +442,12 @@ When prompted:
    Skills · /skills
 
    Project
-   └ project-manager: 72 tokens
-   └ researcher: 65 tokens
-   └ content-modeler: 50 tokens
-   └ block-developer: 48 tokens
-   └ dropin-developer: 48 tokens
-   └ tester: 48 tokens
+   └ project-manager
+   └ researcher
+   └ content-modeler
+   └ block-developer
+   └ dropin-developer
+   └ tester
    ```
 
 3. **commerce-extensibility MCP** tools under Available:
