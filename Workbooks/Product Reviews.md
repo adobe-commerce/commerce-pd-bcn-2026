@@ -363,10 +363,10 @@ When prompted:
 2. **Enter a folder name** — Use `storefront`.
 3. **Select your coding agent** — Choose **Claude Code**.
 
-After the command completes, copy the `PRODUCT_RATINGS_AND_REVIEWS.md` file from the extension project into your storefront project:
+After the command completes, copy the `STOREFRONT_INTEGRATION_GUIDE.md` file from the extension project into your storefront project (this guide was produced in Step 7 of the extension section):
 
 ```bash
-cp extension/docs/PRODUCT_RATINGS_AND_REVIEWS.md storefront/docs/PRODUCT_RATINGS_AND_REVIEWS.md
+cp extension/docs/STOREFRONT_INTEGRATION_GUIDE.md storefront/docs/STOREFRONT_INTEGRATION_GUIDE.md
 ```
 
 Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then start Claude Code:
@@ -389,11 +389,11 @@ Open your `config.json` file and verify that the values for `commerce-core-endpo
 
 ### Step 2: Provide the initial prompt
 
-With the API contract already in your project, prompt the agent to implement the product review feature. Before entering the prompt, switch Claude Code to **plan mode** by pressing `shift+tab`. The prompt also includes instructions to use the project manager skill, which triggers a phased planning workflow before implementation.
+With the integration guide already in your project, prompt the agent to implement the product review feature. Before entering the prompt, switch Claude Code to **plan mode** by pressing `shift+tab`. The prompt also includes instructions to use the project manager skill, which triggers a phased planning workflow before implementation.
 
 ```text
-Analyze @docs/PRODUCT_RATINGS_AND_REVIEWS.md and update the product details block
-using the API specified in the contract to render a new section with data from that API. The new data should render both reviews and Q&A
+Analyze @docs/STOREFRONT_INTEGRATION_GUIDE.md and update the product details block
+using the extension API documented in the guide to render a new section with data from that API. The new data should render both reviews and Q&A
 content at the bottom of the product detail page, with forms for shoppers to submit reviews,
 questions, and answers. Use the project manager skill to plan this implementation. DO NOT create a new content block for this feature, this implementation should be an update to the existing product details block.
 ```
@@ -436,7 +436,7 @@ The agent updates the requirements document for you to review. Verify that:
 - Forms exist for submitting reviews, questions, and answers.
 - Pagination is supported for both review and Q&A content.
 - The API integration uses the base URL from the block table.
-- Success and error states are handled according to the contract in `PRODUCT_RATINGS_AND_REVIEWS.md`.
+- Success and error states are handled as documented in `STOREFRONT_INTEGRATION_GUIDE.md`.
 
 > **Note:** AI agents are non-deterministic and their behaviors differ depending on the model and coding agent. You may get a different set of questions that produce a different set of requirements and architecture. If so, try to steer the agent in the direction such that the implementation closely matches what is presented in this workbook before proceeding.
 
