@@ -594,7 +594,7 @@ Here is a summary of the topics covered in this lab:
 
 - **Extension development:** Describing functionality to submit and view product review and Q&A content on a storefront with an Adobe Commerce as a Cloud Service backend to an AI agent and generating a working App Builder extension that integrates with an external API.
 - **API integration:** Using an external API contract (`PRODUCT_RATINGS_AND_REVIEWS.md`) to guide AI-assisted implementation with server-side authentication.
-- **Testing:** Verifying extension endpoints with curl commands and validating data flow between the storefront, extension, and external API.
+- **Testing:** Validating extension endpoints and responses, and data flow between the storefront, extension, and external API.
 - **Service contracts:** Using API contracts to bridge backend extensions and storefront implementations.
 - **Phased storefront integration:** Working through requirements, architecture, and implementation using AI-assisted skills.
 - **PDP block:** Adding a product review block to the PDP that displays reviews and Q&A with submission forms and pagination.
