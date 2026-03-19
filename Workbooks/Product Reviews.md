@@ -104,6 +104,8 @@ When prompted:
 2. **Enter a folder name** — Use `extension`.
 3. **Select your coding agent** — Choose **Claude Code**.
 4. **Select your organization, project, and workspace** — Select **Adobe Commerce Labs** IMS Org, then the Dev Console project that matches your seat number (e.g. **PD 26 BCN 07**), and **Stage** as the workspace.
+5. **Select your Commerce instance** — Choose the instance that matches your seat number (e.g. seat **07** → **PDBCN07**).
+6. **Enter the event prefix for your workspace** — Use the prefix that matches your seat number (e.g. seat **07** → `pdbcn07`). Use only letters, numbers, and underscores.
 
 After the command completes, save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
 
