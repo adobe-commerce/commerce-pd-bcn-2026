@@ -155,14 +155,17 @@ You should receive a JSON response with `"success": true` and a list of reviews 
 
 This section guides you through developing an extension to submit and view product review and Q&A content for storefronts with an Adobe Commerce as a Cloud Service backend using AI-assisted development tools. The extension integrates with the external API defined in `PRODUCT_RATINGS_AND_REVIEWS.md` and exposes public REST endpoints that the storefront can call.
 
-### Step 0: 
-Start Claude Code in the project directory:
+### Step 0: Start Claude Code in the project directory
 
 ```bash
 cd extension
 claude
 ```
 
+When prompted:
+
+- **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
+- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
 
 ### Step 1: Provide the initial prompt
 
