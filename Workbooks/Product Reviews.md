@@ -462,7 +462,7 @@ When prompted:
 
 ### Step 2: Provide the initial prompt
 
-With the integration guide already in your project, prompt the agent to implement the product review feature. Before entering the prompt, switch Claude Code to **plan mode** by pressing `shift+tab`. The prompt also includes instructions to use the project manager skill, which triggers a phased planning workflow before implementation.
+With the integration guide already in your project, prompt the agent to implement the product review feature. The prompt asks the agent to use the project manager skill, which triggers a phased planning workflow before implementation.
 
 ```text
 You are integrating Product UGC (reviews, ratings, Q&A) into the EDS storefront.
