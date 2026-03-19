@@ -395,7 +395,7 @@ cp extension/docs/STOREFRONT_INTEGRATION_GUIDE.md storefront/docs/STOREFRONT_INT
 
 ### Step 1: Validate the environment
 
-Open `storefront/config.json` and verify that the values for `commerce-core-endpoint` and `commerce-endpoint` point to your Adobe Commerce as a Cloud Service GraphQL endpoint (provided to you for this lab).
+Create `storefront/config.json` if it is missing, or update it so `commerce-core-endpoint` and `commerce-endpoint` match your lab GraphQL URL. Replace `<your-instance-id>` with your Commerce instance id.
 
 ```json
 {
@@ -465,10 +465,9 @@ When prompted:
 With the integration guide already in your project, prompt the agent to implement the product review feature. Before entering the prompt, switch Claude Code to **plan mode** by pressing `shift+tab`. The prompt also includes instructions to use the project manager skill, which triggers a phased planning workflow before implementation.
 
 ```text
-Analyze @docs/STOREFRONT_INTEGRATION_GUIDE.md and update the product details block
-using the extension API documented in the guide to render a new section with data from that API. The new data should render both reviews and Q&A
-content at the bottom of the product detail page, with forms for shoppers to submit reviews,
-questions, and answers. Use the project manager skill to plan this implementation. DO NOT create a new content block for this feature, this implementation should be an update to the existing product details block.
+You are integrating Product UGC (reviews, ratings, Q&A) into the EDS storefront.
+The full API reference is in docs/STOREFRONT_INTEGRATION_GUIDE.md.
+**Critical constraint: Do NOT create new content blocks. All UGC functionality must be added to the existing product details block only.**
 ```
 
 > **Tip:** Specifically requesting to use the project manager skill triggers the phased workflow that helps you steer the implementation. This ensures key assumptions and missing requirements are identified early in the process.
