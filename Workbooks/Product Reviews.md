@@ -362,7 +362,6 @@ When prompted:
 1. **Select the starter kit** — Choose **Storefront (AEM Boilerplate Commerce)**.
 2. **Enter a folder name** — Use `storefront`.
 3. **Select your coding agent** — Choose **Claude Code**.
-4. **Select your organization, project, and workspace** — Use the same seat-number project as the extension.
 
 After the command completes, copy the `PRODUCT_RATINGS_AND_REVIEWS.md` file from the extension project into your storefront project:
 
