@@ -283,7 +283,23 @@ The agent gives you the option to create a detailed implementation plan or to co
 
 ### Step 5: Deploy the extension
 
-After the agent completes the implementation, deploy the extension:
+Once the agent completes the implementation, you can deploy straight away. If the agent does not suggest next steps, ask it what you should do next (for example: *What are the next steps to deploy and test this extension?*).
+
+It is advisable to remove any scaffolding code from the Integration Starter Kit that is not required by the requirements we are building. You can ask the agent to do that with a prompt like:
+
+```text
+Remove any code from the Integration Starter Kit that is scaffolding or sample code
+and not needed for the product reviews, ratings, and Q&A requirements we implemented.
+Keep only what the REQUIREMENTS and our implementation need.
+```
+
+Once the cleanup is done (or if you skip it), you are ready to deploy. You can ask the agent to run the deployment with a prompt like:
+
+```text
+Deploy the extension.
+```
+
+Or run the command yourself from the extension directory:
 
 ```bash
 aio app deploy
