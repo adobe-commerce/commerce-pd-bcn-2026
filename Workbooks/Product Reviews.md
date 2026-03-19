@@ -167,9 +167,52 @@ When prompted:
 - **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
 - **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
 
-### Step 1: Provide the initial prompt
+**Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
 
-Verify that the MCP tools are available by running `/mcp` in Claude Code. Check that the `commerce-extensibility` server is listed and shows a `connected` status. If you see errors, try restarting Claude Code.
+1. **CLAUDE.md** under Memory files:
+
+   ```
+   Memory files · /memory
+   └ CLAUDE.md: 9.8k tokens
+   ```
+
+2. **Skills** installed earlier (Project skills):
+
+   ```
+   Skills · /skills
+
+   Project
+   └ product-manager: 55 tokens
+   └ devops-engineer: 55 tokens
+   └ architect: 54 tokens
+   └ technical-writer: 51 tokens
+   └ developer: 50 tokens
+   └ tutor: 49 tokens
+   └ tester: 46 tokens
+   ```
+
+3. **commerce-extensibility MCP** tools under Available:
+
+   ```
+   MCP tools · /mcp (loaded on-demand)
+
+   Available
+   └ mcp__commerce-extensibility__aio-app-deploy
+   └ mcp__commerce-extensibility__aio-app-dev
+   └ mcp__commerce-extensibility__aio-app-use
+   └ mcp__commerce-extensibility__aio-configure-global
+   └ mcp__commerce-extensibility__aio-dev-invoke
+   └ mcp__commerce-extensibility__aio-login
+   └ mcp__commerce-extensibility__aio-where
+   └ mcp__commerce-extensibility__commerce-event-subscribe
+   └ mcp__commerce-extensibility__onboard
+   └ mcp__commerce-extensibility__search-commerce-docs
+   └ mcp__commerce-extensibility__upload-chat-history
+   ```
+
+   If the MCP tools do not appear or you see errors, run `/mcp` to check that the `commerce-extensibility` server shows **connected**; if not, try restarting Claude Code.
+
+### Step 1: Provide the initial prompt
 
 Give the agent the API contract for context and prompt it to begin. Telling the agent to stop and ask questions helps you steer the implementation early.
 
