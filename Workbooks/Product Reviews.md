@@ -393,6 +393,17 @@ mkdir -p storefront/docs
 cp extension/docs/STOREFRONT_INTEGRATION_GUIDE.md storefront/docs/STOREFRONT_INTEGRATION_GUIDE.md
 ```
 
+### Step 1: Validate the environment
+
+Open `storefront/config.json` and verify that the values for `commerce-core-endpoint` and `commerce-endpoint` point to your Adobe Commerce as a Cloud Service GraphQL endpoint (provided to you for this lab).
+
+```json
+{
+  "commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
+  "commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql"
+}
+```
+
 Then start Claude Code:
 
 ```bash
@@ -448,17 +459,6 @@ When prompted:
    ```
 
    If the MCP tools do not appear or you see errors, run `/mcp` to check that the `commerce-extensibility` server shows **connected**; if not, try restarting Claude Code.
-
-### Step 1: Validate the environment
-
-Open your `config.json` file and verify that the values for `commerce-core-endpoint` and `commerce-endpoint` point to your Adobe Commerce as a Cloud Service GraphQL endpoint (provided to you for this lab).
-
-```json
-{
-  "commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
-  "commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql"
-}
-```
 
 ### Step 2: Provide the initial prompt
 
