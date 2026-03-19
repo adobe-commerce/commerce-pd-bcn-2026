@@ -468,6 +468,7 @@ With the integration guide already in your project, prompt the agent to implemen
 You are integrating Product UGC (reviews, ratings, Q&A) into the EDS storefront.
 The full API reference is in docs/STOREFRONT_INTEGRATION_GUIDE.md.
 **Critical constraint: Do NOT create new content blocks. All UGC functionality must be added to the existing product details block only.**
+Use the project manager skill to plan this implementation.
 ```
 
 > **Tip:** Specifically requesting to use the project manager skill triggers the phased workflow that helps you steer the implementation. This ensures key assumptions and missing requirements are identified early in the process.
