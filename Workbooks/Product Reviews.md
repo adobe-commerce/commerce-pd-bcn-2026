@@ -522,27 +522,9 @@ The agent gives you the option to create a detailed implementation plan, or to c
 
 During implementation, the agent creates and modifies block files. Watch the code being generated and ask questions or redirect the agent as needed. If the block does not render, ask the agent to analyze the section decoration and block discovery pattern — the block element must be a direct child of the section so the framework can find it.
 
-### Step 6: Add the block to the product page in Document Authoring
+### Step 6: Start the server and test
 
-Add the product review block to the product page template so it appears on all PDPs. Use the Document Authoring service (da.live) to add and configure the block.
-
-1. Open your document authoring service, for example [da.live](https://da.live/).
-
-1. Click on your project space, open the **products** folder and select **default** (`products/default`).
-
-1. Add a new block section.
-
-   In the block table, add a row with the block name **product-review** (or the block name your agent created).
-
-1. Configure the block with the required settings:
-   - **apiBaseUrl** — Your App Builder runtime URL (for example, `https://<namespace>-<app-name>-stage.adobeioruntime.net`).
-   - **sku** — Leave empty to use the current product's SKU on the PDP, or enter a specific SKU to display reviews for that product only.
-
-1. Click **Publish** to publish your changes.
-
-### Step 7: Start the server and test
-
-After you add the block to the product page in Document Authoring, start the development server and test the block.
+Start the development server and test the block.
 
 1. Start the local development server:
 
@@ -565,7 +547,7 @@ Run complete browser testing. Use the following product page
 'http://localhost:3000/products/<product-slug>/ADB153'
 ```
 
-### Step 8: Clean up
+### Step 7: Clean up
 
 After you skip or complete testing, the agent prompts you to proceed to the final **Cleanup** phase. Upon confirmation, the agent archives all documentation artifacts created during implementation.
 
