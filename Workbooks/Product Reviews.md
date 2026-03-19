@@ -363,18 +363,46 @@ When prompted:
 2. **Enter a folder name** — Use `storefront`.
 3. **Select your coding agent** — Choose **Claude Code**.
 
-After the command completes, copy the `STOREFRONT_INTEGRATION_GUIDE.md` file from the extension project into your storefront project (this guide was produced in Step 7 of the extension section):
+After the command completes, save the following Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory:
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_USE_FOUNDRY": "1",
+    "ANTHROPIC_FOUNDRY_API_KEY": "<API_KEY>",
+    "ANTHROPIC_FOUNDRY_RESOURCE": "commerce-labs-resource",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-4-6",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-4-5",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-4-6"
+  }
+}
+```
+
+> **Note:** The `API_KEY` will be provided during the lab.
+
+Then, from the `commerce-pd-bcn-2026` directory, create a symlink so Claude Code uses the agent instructions:
+
+```bash
+ln -s storefront/AGENTS.md storefront/CLAUDE.md
+```
+
+Copy the `STOREFRONT_INTEGRATION_GUIDE.md` file from the extension project into your storefront project (this guide was produced in Step 7 of the extension section):
 
 ```bash
 cp extension/docs/STOREFRONT_INTEGRATION_GUIDE.md storefront/docs/STOREFRONT_INTEGRATION_GUIDE.md
 ```
 
-Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then start Claude Code:
+Then start Claude Code:
 
 ```bash
 cd storefront
 claude
 ```
+
+When prompted:
+
+- **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
+- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
 
 ### Step 1: Validate the environment
 
