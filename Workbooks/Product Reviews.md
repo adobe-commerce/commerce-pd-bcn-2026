@@ -386,9 +386,10 @@ Then, from the `commerce-pd-bcn-2026` directory, create a symlink so Claude Code
 ln -s AGENTS.md storefront/CLAUDE.md
 ```
 
-Copy the `STOREFRONT_INTEGRATION_GUIDE.md` file from the extension project into your storefront project (this guide was produced in Step 7 of the extension section):
+Copy the `STOREFRONT_INTEGRATION_GUIDE.md` file from the extension project into your storefront project (this guide was produced in Step 7 of the extension section). Create the `storefront/docs` directory if it does not exist:
 
 ```bash
+mkdir -p storefront/docs
 cp extension/docs/STOREFRONT_INTEGRATION_GUIDE.md storefront/docs/STOREFRONT_INTEGRATION_GUIDE.md
 ```
 
