@@ -537,9 +537,10 @@ During implementation, the agent creates and modifies block files. Watch the cod
 
 Start the development server and test the block.
 
-1. Start the local development server:
+1. Start the local development server. From the `commerce-pd-bcn-2026` directory:
 
    ```bash
+   cd storefront
    npm run start
    ```
 
