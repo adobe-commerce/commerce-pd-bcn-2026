@@ -16,7 +16,7 @@
 - **YAML:** `js-yaml` already in dependencies.
 - **Config:** `app.config.yaml` — `commerce-checkout-starter-kit` package; `shipping-methods` action configured with `raw-http: true`, `final: true`, `require-adobe-auth: false`. New `get-delivery-estimates` action: `web: 'yes'`, `final: true`, `require-adobe-auth: false`, NO `raw-http: true` (query params arrive as flat `params.*`).
 - **Onboarding:** `npm run create-shipping-carriers` → `node scripts/create-shipping-carriers.js shipping-carriers.yaml`.
-- **Carrier config at runtime:** Following the kit pattern (same as `COMMERCE_PAYMENT_METHOD_CODES`), carrier codes + service levels are passed to the action as a JSON string env var `SHIPPING_CARRIERS_CONFIG`. Must be kept in sync with `shipping-carriers.yaml`.
+- **Carrier config at runtime:** Following the kit pattern (same as `COMMERCE_PAYMENT_METHOD_CODES`), carrier codes + service levels are passed to the action as a JSON string env var `SHIPPING_CARRIERS_CONFIG`. `shipping-carriers.yaml` is Commerce-only (carrier registration); `service_levels` must NOT be added there as Commerce OOPE API rejects unknown fields.
 - **Lint/format:** `biome.jsonc` extends `ultracite/core`; **double quotes**, **semicolons always**, **trailing commas everywhere**, **2-space indent**. Import order: node built-ins → blank → packages → blank → relative paths.
 - **Node:** `>=22.0.0` / `nodejs:22` runtime.
 - **ES Modules:** `"type": "module"` in `package.json`; `.js` extension required on all relative imports.

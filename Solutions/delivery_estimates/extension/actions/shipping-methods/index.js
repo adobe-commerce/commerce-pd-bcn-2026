@@ -1,40 +1,141 @@
-/*
-Copyright 2025 Adobe. All rights reserved.
-This file is licensed to you under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License. You may obtain a copy
-of the License at http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software distributed under
-the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
-OF ANY KIND, either express or implied. See the License for the specific language
-governing permissions and limitations under the License.
-*/
-
 import {
   getInstrumentationHelpers,
   instrumentEntrypoint,
 } from "@adobe/aio-lib-telemetry";
+import got from "got";
 
 import {
   webhookErrorResponse,
   webhookVerify,
 } from "../../lib/adobe-commerce.js";
 import { HTTP_OK } from "../../lib/http.js";
+import { nonEmpty } from "../../lib/params.js";
 import { checkoutMetrics } from "../checkout-metrics.js";
 import { isWebhookSuccessful, telemetryConfig } from "../telemetry.js";
 
+const ESTIMATES_API_URL =
+  "https://pd-bcn-2026-dummy-apis.apimesh-adobe-test.workers.dev/api/shipping/estimates";
+
 /**
- * This action returns the list of out-of-process shipping methods for the given request.
- * It has to be configured as Commerce Webhook in the Adobe Commerce Admin.
+ * Calls the Shipping Estimates API and returns the estimates array.
+ * Returns null on any failure (graceful degradation — see BR-2).
  *
- * @param {object} params the input parameters
- * @returns {Promise<{statusCode: number, body: {op: string}}>} the response object
- * @see https://developer.adobe.com/commerce/extensibility/webhooks
+ * @param {object} origin - { country_code, postal_code, city }
+ * @param {object} destination - { country_code, postal_code, city }
+ * @param {string} shipDate - YYYY-MM-DD
+ * @param {string[]} carriers - carrier code strings
+ * @param {string[]} serviceLevels - service level strings
+ * @param {string} apiKey - Bearer token
+ * @param {object} logger
+ * @returns {Promise<Array|null>}
  */
-function shippingMethods(params) {
+async function fetchEstimates(
+  origin,
+  destination,
+  shipDate,
+  carriers,
+  serviceLevels,
+  apiKey,
+  logger,
+) {
+  try {
+    const response = await got
+      .post(ESTIMATES_API_URL, {
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        json: {
+          origin,
+          destination,
+          ship_date: shipDate,
+          carriers,
+          service_levels: serviceLevels,
+        },
+        responseType: "json",
+        timeout: { request: 4000 },
+      })
+      .json();
+
+    return response.estimates ?? null;
+  } catch (err) {
+    logger.warn(`Shipping Estimates API call failed: ${err.message}`);
+    return null;
+  }
+}
+
+/**
+ * Builds the additional_data array for a shipping operation from matched estimates.
+ *
+ * @param {Array|null} estimates - full estimates array from the API
+ * @param {string} carrierCode - carrier code to match
+ * @param {string} serviceLevel - service level to match
+ * @returns {Array} additional_data key-value pairs
+ */
+function buildEstimateAdditionalData(estimates, carrierCode, serviceLevel) {
+  if (!estimates) {
+    return [{ key: "estimated_delivery_date", value: null }];
+  }
+
+  const serviceCode = `${carrierCode}_${serviceLevel}`;
+  const match = estimates.find((e) => e.service_code === serviceCode);
+
+  if (!match) {
+    return [{ key: "estimated_delivery_date", value: null }];
+  }
+
+  return [
+    { key: "estimated_delivery_date", value: match.delivery_date },
+    { key: "estimated_transit_days", value: String(match.transit_days) },
+    { key: "safe_delivery_date", value: match.safe_delivery_date },
+    { key: "cutoff_datetime_utc", value: match.cutoff_datetime_utc },
+  ];
+}
+
+/**
+ * Parses the SHIPPING_CARRIERS_CONFIG param into an array of { code, service_levels }.
+ * Returns an empty array on parse failure.
+ *
+ * @param {string} raw - JSON string
+ * @param {object} logger
+ * @returns {Array<{ code: string, service_levels: string[] }>}
+ */
+function parseCarriersConfig(raw, logger) {
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      throw new TypeError("SHIPPING_CARRIERS_CONFIG must be a JSON array");
+    }
+    return parsed;
+  } catch (err) {
+    logger.error(`Failed to parse SHIPPING_CARRIERS_CONFIG: ${err.message}`);
+    return [];
+  }
+}
+
+/**
+ * Returns today's date in YYYY-MM-DD format (UTC).
+ *
+ * @returns {string}
+ */
+function todayUtc() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Webhook action: returns out-of-process shipping methods enriched with delivery estimates.
+ * Registered in Commerce Admin as:
+ *   Method: plugin.out_of_process_shipping_methods.api.shipping_rate_repository.get_rates
+ *   Type:   after
+ *
+ * @param {object} params - action input parameters
+ * @returns {Promise<{ statusCode: number, body: string }>}
+ * @see https://developer.adobe.com/commerce/extensibility/starter-kit/checkout/shipping-use-cases/
+ */
+async function shippingMethods(params) {
   const { logger } = getInstrumentationHelpers();
 
-  logger.debug("Starting shipping methods process");
+  logger.debug("Starting shipping methods with delivery estimates");
 
   try {
     const { success, error } = webhookVerify(params);
@@ -49,157 +150,104 @@ function shippingMethods(params) {
       );
     }
 
-    // in the case when "raw-http: true" the body needs to be decoded and converted to JSON
     const payload = JSON.parse(atob(params.__ow_body));
     const { rateRequest: request } = payload;
 
-    // if the "raw-http: false" then the rateRequest can be used directly from params
-    // const request = params.rateRequest;
-
     const {
       dest_country_id: destCountryId = "US",
-      dest_postcode: destPostcode = "12345",
+      dest_postcode: destPostcode = "",
+      dest_city: destCity = "",
     } = request;
 
-    logger.info("Received request: ", request);
+    logger.info(`Rate request for destination: ${destCountryId} ${destPostcode}`);
+
+    // Validate required env inputs
+    const requiredParams = [
+      "SHIPPING_ESTIMATES_API_KEY",
+      "SHIPPING_ORIGIN_COUNTRY_CODE",
+      "SHIPPING_ORIGIN_POSTAL_CODE",
+      "SHIPPING_ORIGIN_CITY",
+      "SHIPPING_CARRIERS_CONFIG",
+    ];
+    const missing = requiredParams.filter((k) => !nonEmpty(k, params[k]));
+    if (missing.length > 0) {
+      logger.error(`Missing required params: ${missing.join(", ")}`);
+      checkoutMetrics.shippingMethodsCounter.add(1, {
+        status: "error",
+        error_code: "missing_params",
+      });
+      return webhookErrorResponse(
+        `Missing required configuration: ${missing.join(", ")}`,
+      );
+    }
+
+    const origin = {
+      country_code: params.SHIPPING_ORIGIN_COUNTRY_CODE,
+      postal_code: params.SHIPPING_ORIGIN_POSTAL_CODE,
+      city: params.SHIPPING_ORIGIN_CITY,
+    };
+
+    const destination = {
+      country_code: destCountryId,
+      postal_code: destPostcode,
+      city: destCity || params.SHIPPING_ORIGIN_CITY,
+    };
+
+    const carriersConfig = parseCarriersConfig(
+      params.SHIPPING_CARRIERS_CONFIG,
+      logger,
+    );
+
+    const allCarrierCodes = carriersConfig.map((c) => c.code);
+    const allServiceLevels = [
+      ...new Set(carriersConfig.flatMap((c) => c.service_levels ?? [])),
+    ];
+
+    const estimates = await fetchEstimates(
+      origin,
+      destination,
+      todayUtc(),
+      allCarrierCodes,
+      allServiceLevels,
+      params.SHIPPING_ESTIMATES_API_KEY,
+      logger,
+    );
+
+    if (!estimates) {
+      logger.warn(
+        "Shipping Estimates API unavailable — returning methods without estimates",
+      );
+    }
 
     const operations = [];
 
-    operations.push(
-      createShippingOperation({
-        carrier_code: "DPS",
-        method: "dps_shipping_one",
-        method_title: "Demo Custom Shipping One",
-        price: 17,
-        cost: 17,
-        additional_data: [
-          {
-            key: "additional_data_key",
-            value: "additional_data_value",
-          },
-          {
-            key: "additional_data_key2",
-            value: "additional_data_value2",
-          },
-          {
-            key: "additional_data_key3",
-            value: "additional_data_value3",
-          },
-        ],
-      }),
-    );
+    for (const carrierConfig of carriersConfig) {
+      const { code: carrierCode, service_levels: serviceLevels = [] } =
+        carrierConfig;
 
-    // Based on the postal code, we can add another shipping method
-    if (destPostcode > 30_000) {
-      operations.push(
-        createShippingOperation({
-          carrier_code: "DPS",
-          method: "dps_shipping_two",
-          method_title: "Demo Custom Shipping Two",
-          price: 18,
-          cost: 18,
-          additional_data: {
-            key: "additional_data_key",
-            value: "additional_data_value",
-          },
-        }),
-      );
-    }
+      for (const serviceLevel of serviceLevels) {
+        const additionalData = buildEstimateAdditionalData(
+          estimates,
+          carrierCode,
+          serviceLevel,
+        );
 
-    // Based on the country we can add another shipping method
-    if (destCountryId === "CA") {
-      operations.push(
-        createShippingOperation({
-          carrier_code: "DPS",
-          method: "dps_shipping_ca_one",
-          method_title: "Demo Custom Shipping for Canada only",
-          price: 18,
-          cost: 18,
-          additional_data: {
-            key: "additional_data_key",
-            value: "additional_data_value",
-          },
-        }),
-      );
-    }
-
-    // The shipping method can be added based on product custom attribute values.
-    // In the next example, the shipping method is added if any of `country_origin` attributes is equal to China
-    // The additional data based on attributes or another logic can be added to the shipping method as
-    // part of the additional_data key-value array
-    const { all_items: cartItems = [] } = request;
-
-    for (const cartItem of cartItems) {
-      const { country_origin: country = "" } =
-        cartItem?.product?.attributes ?? {};
-
-      if (country.toLowerCase() === "china") {
         operations.push({
           op: "add",
           path: "result",
           value: {
-            carrier_code: "DPS",
-            method: "dps_shipping_from_china",
-            method_title: "Demo Custom Shipping country origin China",
-            price: 230,
-            cost: 230,
-            additional_data: [
-              {
-                key: "shipped_from",
-                value: "China",
-              },
-              {
-                key: "delivery_time",
-                value: "15 days",
-              },
-            ],
+            carrier_code: carrierCode,
+            method: `${carrierCode.toLowerCase()}_${serviceLevel}`,
+            method_title: `${carrierCode} ${serviceLevel.charAt(0).toUpperCase() + serviceLevel.slice(1)}`,
+            price: 0,
+            cost: 0,
+            additional_data: additionalData,
           },
         });
       }
     }
 
-    // If the Commerce customer is logged in, the request contains customer data otherwise the customer is set to null
-    // In the next example, the shipping method is added based on the Customer group id
-    const { customer: Customer = {} } = request;
-
-    if (
-      Customer !== null &&
-      typeof Customer === "object" &&
-      Object.hasOwn(Customer, "group_id") &&
-      Customer.group_id === "1"
-    ) {
-      operations.push({
-        op: "add",
-        path: "result",
-        value: {
-          carrier_code: "DPS",
-          method: "dps_shipping_customer_group_one",
-          method_title: "Demo Custom Shipping based on customer group",
-          price: 7,
-          cost: 7,
-          additional_data: [
-            {
-              key: "group_special",
-              value: "-20%",
-            },
-          ],
-        },
-      });
-    }
-
-    // You can remove the shipping method based on some conditions.
-    // For this, provide the method name within the remove flag set to true
-    //
-    // operations.push({
-    //   op: 'add',
-    //   path: 'result',
-    //   value: {
-    //     method: 'flatrate',
-    //     remove: true,
-    //   },
-    // });
-
-    logger.info(`Generated ${operations.length} shipping method operations`);
+    logger.info(`Returning ${operations.length} shipping method operations`);
 
     checkoutMetrics.shippingMethodsCounter.add(1, { status: "success" });
 
@@ -207,31 +255,16 @@ function shippingMethods(params) {
       statusCode: HTTP_OK,
       body: JSON.stringify(operations),
     };
-  } catch (error) {
-    logger.error("Error in shipping methods:", error);
+  } catch (err) {
+    logger.error(`Error in shipping methods: ${err.message}`);
     checkoutMetrics.shippingMethodsCounter.add(1, {
       status: "error",
       error_code: "exception",
     });
-    return webhookErrorResponse(`Server error: ${error.message}`);
+    return webhookErrorResponse(`Server error: ${err.message}`);
   }
 }
 
-/**
- * Creates a shipping operation
- *
- * @param {object} carrierData - The carrier data for the shipping operation
- * @returns {object} The shipping operation object
- */
-function createShippingOperation(carrierData) {
-  return {
-    op: "add",
-    path: "result",
-    value: carrierData,
-  };
-}
-
-// Export the instrumented function as main
 export const main = instrumentEntrypoint(shippingMethods, {
   ...telemetryConfig,
   isSuccessful: isWebhookSuccessful,

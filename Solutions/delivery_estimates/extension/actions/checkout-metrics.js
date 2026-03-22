@@ -49,6 +49,15 @@ export const checkoutMetrics = defineMetrics((meter) => {
       },
     ),
 
+    // Delivery Estimates Metrics
+    deliveryEstimatesCounter: meter.createCounter(
+      "checkout.delivery_estimates.requests_total",
+      {
+        description: "Total number of delivery estimates requests.",
+        valueType: ValueType.INT,
+      },
+    ),
+
     // Tax Metrics
     collectTaxesCounter: meter.createCounter(
       "checkout.collect_taxes.requests_total",
