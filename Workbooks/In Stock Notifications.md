@@ -105,7 +105,13 @@ When prompted:
 3. **Select your coding agent** — Choose **Claude Code**.
 4. **Select your organization, project, and workspace** — Choose the Dev Console project that matches your seat number. For example, if your seat number is **07**, select the project named **PD 26 BCN 07**.
 
-After the command completes, save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
+After the command completes, rename `AGENTS.md` to `CLAUDE.md` in the project directory so Claude Code can use it as its instructions file:
+
+```bash
+mv extension/AGENTS.md extension/CLAUDE.md
+```
+
+Save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
 
 ```json
 {
@@ -159,8 +165,6 @@ This section guides you through developing the App Builder middleware for the in
 Verify that the MCP tools are available by running `/mcp` in Claude Code. Check that the `commerce-extensibility` server is listed and shows a `connected` status. If you see errors, try restarting Claude Code.
 
 Give the agent the API contract for context and prompt it to begin. Telling the agent to stop and ask questions helps you steer the implementation early.
-
-Before entering the prompt, switch Claude Code to **plan mode** by pressing `shift+tab`. In plan mode, the agent creates an implementation plan and waits for your approval before making any changes, giving you more control over the process.
 
 Enter the following prompt in Claude Code:
 
@@ -368,6 +372,12 @@ After the command completes, copy the `OUT_OF_STOCK_NOTIFICATION_CONTRACT.md` fi
 cp extension/docs/OUT_OF_STOCK_NOTIFICATION_CONTRACT.md storefront/docs/OUT_OF_STOCK_NOTIFICATION_CONTRACT.md
 ```
 
+Rename `AGENTS.md` to `CLAUDE.md`:
+
+```bash
+mv storefront/AGENTS.md storefront/CLAUDE.md
+```
+
 Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then start Claude Code:
 
 ```bash
@@ -388,7 +398,7 @@ Open your `config.json` file and verify that the values for `commerce-core-endpo
 
 ### Step 2: Provide the initial prompt
 
-With the service contract already in your project, prompt the agent to create the UI on the product details page. Before entering the prompt, switch Claude Code to **plan mode** by pressing `shift+tab`. The prompt also includes instructions to use the project manager skill, which triggers a phased planning workflow before implementation.
+With the service contract already in your project, prompt the agent to create the UI on the product details page. The prompt includes instructions to use the project manager skill, which triggers a phased planning workflow before implementation.
 
 ```text
 Analyze @docs/OUT_OF_STOCK_NOTIFICATION_CONTRACT.md. Add a form for subscribing
