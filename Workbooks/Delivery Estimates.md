@@ -418,7 +418,6 @@ When prompted:
 1. **Select the starter kit** — Choose **Storefront (AEM Boilerplate Commerce)**.
 2. **Enter a folder name** — Use `storefront`.
 3. **Select your coding agent** — Choose **Claude Code**.
-4. **Select your organization, project, and workspace** — Use the same seat-number project as Part 1.
 
 After the command completes, copy the `STOREFRONT_API_SPEC.md` file (generated in Part 1) into your storefront project:
 
