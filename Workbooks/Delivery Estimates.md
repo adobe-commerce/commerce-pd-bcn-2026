@@ -32,7 +32,7 @@ The following artifacts are provided to you for this lab. You do not need to cre
 | **Adobe Commerce as a Cloud Service instance** | A sandbox instance (`PDBCNXX`) with product data and shopper accounts.                                                             |
 | **Storefront content space**                   | A pre-configured da.live content space connected to your Commerce instance.                                                        |
 | `**SHIPPING_ESTIMATES.md`**                    | The full API contract for the dummy delivery estimate API (endpoint, auth, request/response schemas, error reference, edge cases). |
-| `**pd-bcn-setup.sh**`                          | A setup script that validates prerequisites and installs CLI tooling.                                                              |
+| `**pd-bcn-setup.sh`**                          | A setup script that validates prerequisites and installs CLI tooling.                                                              |
 
 
 ---
@@ -243,13 +243,16 @@ I want to build an Adobe App Builder extension that extends the checkout with
 shipping date/time estimates taken from an external API described in
 @docs/SHIPPING_ESTIMATES.md.
 
-Delivery dates for a product will be shown on the product details page
-and on the cart page.
+Shoppers should see estimated delivery dates alongside shipping method
+options when selecting a shipping method at checkout. The same information
+should also be available on the product details page.
 
 In order to implement this feature we will use the skills in this workspace
 for backend code, and a separate workspace with storefront skills. Please be
 only concerned about backend skills and be mindful to create an API_SPEC to
 hand work over to the storefront skills.
+
+Platform: Adobe Commerce SaaS. No tests requested.
 
 STOP and ask me any clarifying questions you have about the requirements
 before you do any work.
