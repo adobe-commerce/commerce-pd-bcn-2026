@@ -22,9 +22,7 @@
             "integration_type": "oauth_server_to_server",
             "oauth_server_to_server": {
               "client_id": "f1352cd5455d4f739889ac1587bc352a",
-              "client_secrets": [
-                "p8e-Z2_r0A4LE_dmP2AaiaW_4Z8GTFQZPfId"
-              ],
+              "client_secrets": ["p8e-Z2_r0A4LE_dmP2AaiaW_4Z8GTFQZPfId"],
               "technical_account_email": "f8ecda43-5eb9-47fd-829f-dd91ce4b2dc1@techacct.adobe.com",
               "technical_account_id": "6F46273069C039CA0A495FE7@techacct.adobe.com",
               "scopes": [
@@ -92,14 +90,8 @@
               "CORS": {
                 "credentials": true,
                 "maxAge": 60480,
-                "exposedHeaders": [
-                  "Content-Range",
-                  "X-Content-Range"
-                ],
-                "methods": [
-                  "GET",
-                  "POST"
-                ],
+                "exposedHeaders": ["Content-Range", "X-Content-Range"],
+                "methods": ["GET", "POST"],
                 "origin": "*"
               }
             },
@@ -123,9 +115,7 @@
                   }
                 },
                 "responseConfig": {
-                  "headers": [
-                    "X-Magento-Cache-Id"
-                  ]
+                  "headers": ["X-Magento-Cache-Id"]
                 }
               },
               {
@@ -147,9 +137,7 @@
               }
             ],
             "additionalTypeDefs": "type Rating { average: Int, total: Int } extend type SimpleProductView { rating: Rating }",
-            "additionalResolvers": [
-              "./ratingsResolvers.js"
-            ]
+            "additionalResolvers": ["./ratingsResolvers.js"]
           },
           "meshId": "10f680cd-cf35-49bc-9fdc-b17ecefceb91",
           "lastUpdatedBy": {

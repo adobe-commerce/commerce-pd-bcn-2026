@@ -94,23 +94,22 @@ async function getDeliveryEstimates(params) {
     }
 
     // Resolve destination — query params override default destination
-    const countryCode =
-      nonEmpty("country_code", params.country_code) ?
-        params.country_code
+    const countryCode = nonEmpty("country_code", params.country_code)
+      ? params.country_code
       : params.DEFAULT_DESTINATION_COUNTRY_CODE;
 
-    const postalCode =
-      nonEmpty("postal_code", params.postal_code) ?
-        params.postal_code
+    const postalCode = nonEmpty("postal_code", params.postal_code)
+      ? params.postal_code
       : params.DEFAULT_DESTINATION_POSTAL_CODE;
 
-    const city =
-      nonEmpty("city", params.city) ?
-        params.city
+    const city = nonEmpty("city", params.city)
+      ? params.city
       : params.DEFAULT_DESTINATION_CITY;
 
-    if (!countryCode || !postalCode || !city) {
-      logger.error("Destination could not be resolved — check DEFAULT_DESTINATION_* env vars");
+    if (!(countryCode && postalCode && city)) {
+      logger.error(
+        "Destination could not be resolved — check DEFAULT_DESTINATION_* env vars",
+      );
       checkoutMetrics.deliveryEstimatesCounter.add(1, {
         status: "error",
         error_code: "missing_destination",
@@ -131,7 +130,11 @@ async function getDeliveryEstimates(params) {
       city: params.SHIPPING_ORIGIN_CITY,
     };
 
-    const destination = { country_code: countryCode, postal_code: postalCode, city };
+    const destination = {
+      country_code: countryCode,
+      postal_code: postalCode,
+      city,
+    };
 
     const carriersConfig = parseCarriersConfig(
       params.SHIPPING_CARRIERS_CONFIG,

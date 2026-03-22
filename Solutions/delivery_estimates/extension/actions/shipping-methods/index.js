@@ -20,16 +20,17 @@ const ESTIMATES_API_URL =
  * Calls the Shipping Estimates API and returns the estimates array.
  * Returns null on any failure (graceful degradation — see BR-2).
  *
- * @param {object} origin - { country_code, postal_code, city }
- * @param {object} destination - { country_code, postal_code, city }
- * @param {string} shipDate - YYYY-MM-DD
- * @param {string[]} carriers - carrier code strings
- * @param {string[]} serviceLevels - service level strings
- * @param {string} apiKey - Bearer token
- * @param {object} logger
+ * @param {object} options
+ * @param {object} options.origin - { country_code, postal_code, city }
+ * @param {object} options.destination - { country_code, postal_code, city }
+ * @param {string} options.shipDate - YYYY-MM-DD
+ * @param {string[]} options.carriers - carrier code strings
+ * @param {string[]} options.serviceLevels - service level strings
+ * @param {string} options.apiKey - Bearer token
+ * @param {object} options.logger
  * @returns {Promise<Array|null>}
  */
-async function fetchEstimates(
+async function fetchEstimates({
   origin,
   destination,
   shipDate,
@@ -37,7 +38,7 @@ async function fetchEstimates(
   serviceLevels,
   apiKey,
   logger,
-) {
+}) {
   try {
     const response = await got
       .post(ESTIMATES_API_URL, {
@@ -159,7 +160,9 @@ async function shippingMethods(params) {
       dest_city: destCity = "",
     } = request;
 
-    logger.info(`Rate request for destination: ${destCountryId} ${destPostcode}`);
+    logger.info(
+      `Rate request for destination: ${destCountryId} ${destPostcode}`,
+    );
 
     // Validate required env inputs
     const requiredParams = [
@@ -203,15 +206,15 @@ async function shippingMethods(params) {
       ...new Set(carriersConfig.flatMap((c) => c.service_levels ?? [])),
     ];
 
-    const estimates = await fetchEstimates(
+    const estimates = await fetchEstimates({
       origin,
       destination,
-      todayUtc(),
-      allCarrierCodes,
-      allServiceLevels,
-      params.SHIPPING_ESTIMATES_API_KEY,
+      shipDate: todayUtc(),
+      carriers: allCarrierCodes,
+      serviceLevels: allServiceLevels,
+      apiKey: params.SHIPPING_ESTIMATES_API_KEY,
       logger,
-    );
+    });
 
     if (!estimates) {
       logger.warn(
