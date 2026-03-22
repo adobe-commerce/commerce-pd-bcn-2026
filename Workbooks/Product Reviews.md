@@ -111,6 +111,8 @@ After the command completes, rename `AGENTS.md` to `CLAUDE.md` in the project di
 mv extension/AGENTS.md extension/CLAUDE.md
 ```
 
+> **Windows:** `move extension\AGENTS.md extension\CLAUDE.md`
+
 Save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
 
 ```json
@@ -142,6 +144,8 @@ Copy the provided `PRODUCT_RATINGS_AND_REVIEWS.md` file into your extension proj
 ```bash
 cp API_Contracts/PRODUCT_RATINGS_AND_REVIEWS.md extension/docs/PRODUCT_RATINGS_AND_REVIEWS.md
 ```
+
+> **Windows:** `copy API_Contracts\PRODUCT_RATINGS_AND_REVIEWS.md extension\docs\PRODUCT_RATINGS_AND_REVIEWS.md`
 
 ### Step 5: Verify the API is reachable
 
@@ -340,11 +344,15 @@ After the command completes, copy the `PRODUCT_REVIEWS_API_CONTRACT.md` file (ge
 cp extension/docs/PRODUCT_REVIEWS_API_CONTRACT.md storefront/docs/PRODUCT_REVIEWS_API_CONTRACT.md
 ```
 
+> **Windows:** `copy extension\docs\PRODUCT_REVIEWS_API_CONTRACT.md storefront\docs\PRODUCT_REVIEWS_API_CONTRACT.md`
+
 Rename `AGENTS.md` to `CLAUDE.md`:
 
 ```bash
 mv storefront/AGENTS.md storefront/CLAUDE.md
 ```
+
+> **Windows:** `move storefront\AGENTS.md storefront\CLAUDE.md`
 
 Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then start Claude Code:
 

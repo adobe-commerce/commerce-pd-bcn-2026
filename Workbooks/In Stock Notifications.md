@@ -111,6 +111,8 @@ After the command completes, rename `AGENTS.md` to `CLAUDE.md` in the project di
 mv extension/AGENTS.md extension/CLAUDE.md
 ```
 
+> **Windows:** `move extension\AGENTS.md extension\CLAUDE.md`
+
 Save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
 
 ```json
@@ -142,6 +144,8 @@ Copy the provided `STOCK_NOTIFICATIONS.md` file into your extension project so t
 ```bash
 cp API_Contracts/STOCK_NOTIFICATIONS.md extension/docs/STOCK_NOTIFICATIONS.md
 ```
+
+> **Windows:** `copy API_Contracts\STOCK_NOTIFICATIONS.md extension\docs\STOCK_NOTIFICATIONS.md`
 
 ### Step 5: Verify the API is reachable
 
@@ -372,11 +376,15 @@ After the command completes, copy the `OUT_OF_STOCK_NOTIFICATION_CONTRACT.md` fi
 cp extension/docs/OUT_OF_STOCK_NOTIFICATION_CONTRACT.md storefront/docs/OUT_OF_STOCK_NOTIFICATION_CONTRACT.md
 ```
 
+> **Windows:** `copy extension\docs\OUT_OF_STOCK_NOTIFICATION_CONTRACT.md storefront\docs\OUT_OF_STOCK_NOTIFICATION_CONTRACT.md`
+
 Rename `AGENTS.md` to `CLAUDE.md`:
 
 ```bash
 mv storefront/AGENTS.md storefront/CLAUDE.md
 ```
+
+> **Windows:** `move storefront\AGENTS.md storefront\CLAUDE.md`
 
 Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then start Claude Code:
 
