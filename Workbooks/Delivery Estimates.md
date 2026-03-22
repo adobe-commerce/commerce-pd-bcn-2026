@@ -15,21 +15,25 @@ You build two parts:
 
 Each participant is assigned a **seat number** (01–35). Use your seat number to identify the Dev Console project and ACCS instance that belong to you:
 
-| Resource | Naming convention | Example (seat 07) |
-|----------|-------------------|--------------------|
-| Dev Console project | `PD 26 BCN XX` | `PD 26 BCN 07` |
-| ACCS instance | `PDBCNXX` | `PDBCN07` |
-| Adobe I/O email | `pd-bcn-XX@adobeeventlab.com` | `pd-bcn-07@adobeeventlab.com` |
+
+| Resource            | Naming convention             | Example (seat 07)             |
+| ------------------- | ----------------------------- | ----------------------------- |
+| Dev Console project | `PD 26 BCN XX`                | `PD 26 BCN 07`                |
+| ACCS instance       | `PDBCNXX`                     | `PDBCN07`                     |
+| Adobe I/O email     | `pd-bcn-XX@adobeeventlab.com` | `pd-bcn-07@adobeeventlab.com` |
+
 
 The following artifacts are provided to you for this lab. You do not need to create them yourself.
 
-| Artifact | Description |
-|----------|-------------|
-| **Adobe Developer Console project** | A pre-configured App Builder project (`PD 26 BCN XX`) with the required APIs and Runtime enabled. |
-| **Adobe Commerce as a Cloud Service instance** | A sandbox instance (`PDBCNXX`) with product data and shopper accounts. |
-| **Storefront content space** | A pre-configured da.live content space connected to your Commerce instance. |
-| **`SHIPPING_ESTIMATES.md`** | The full API contract for the dummy delivery estimate API (endpoint, auth, request/response schemas, error reference, edge cases). |
-| **`pd-bcn-setup.sh`** | A setup script that validates prerequisites and installs CLI tooling. |
+
+| Artifact                                       | Description                                                                                                                        |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Adobe Developer Console project**            | A pre-configured App Builder project (`PD 26 BCN XX`) with the required APIs and Runtime enabled.                                  |
+| **Adobe Commerce as a Cloud Service instance** | A sandbox instance (`PDBCNXX`) with product data and shopper accounts.                                                             |
+| **Storefront content space**                   | A pre-configured da.live content space connected to your Commerce instance.                                                        |
+| `**SHIPPING_ESTIMATES.md`**                    | The full API contract for the dummy delivery estimate API (endpoint, auth, request/response schemas, error reference, edge cases). |
+| `**pd-bcn-setup.sh**`                          | A setup script that validates prerequisites and installs CLI tooling.                                                              |
+
 
 ---
 
@@ -105,6 +109,8 @@ When prompted:
 2. **Enter a folder name** — Use `extension`.
 3. **Select your coding agent** — Choose **Claude Code**.
 4. **Select your organization, project, and workspace** — Choose the Dev Console project that matches your seat number. For example, if your seat number is **07**, select the project named **PD 26 BCN 07**.
+5. **Select your Commerce instance** — Choose the instance that matches your seat number (e.g. seat **07** → **PDBCN07**).
+6. **Enter the event prefix for your workspace** — Use the prefix that matches your seat number (e.g. seat **07** → `pdbcn07`). Use only letters, numbers, and underscores.
 
 After the command completes, save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
 
@@ -123,11 +129,10 @@ After the command completes, save the following Claude Code configuration to `.c
 
 > **Note:** The `API_KEY` will be provided during the lab.
 
-Then start Claude Code in the project directory:
+Then, from the `extension` directory, create a symlink so Claude Code uses the agent instructions:
 
 ```bash
-cd extension
-claude
+ln -s AGENTS.md CLAUDE.md
 ```
 
 ### Step 4: Copy the API contract into your project
@@ -135,6 +140,7 @@ claude
 Copy the provided `SHIPPING_ESTIMATES.md` file into your extension project so the agent can reference it:
 
 ```bash
+mkdir -p extension/docs
 cp API_Contracts/SHIPPING_ESTIMATES.md extension/docs/SHIPPING_ESTIMATES.md
 ```
 
@@ -163,11 +169,64 @@ You should receive a 200 response with an `estimates` array and a `best_estimati
 
 This section guides you through developing the App Builder backend for the delivery estimates extension. The backend provides three actions:
 
-| Action | Type | Purpose |
-|--------|------|---------|
-| `delivery-estimates` | Standalone web action | BFF for storefront — PDP and cart call this for delivery dates |
-| `shipping-methods` | Webhook action | Enriches shipping rates with delivery dates in `additional_data` at checkout |
-| `delivery-estimates-config` | Admin backend action | CRUD for configuration stored in `aio-lib-state` |
+
+| Action                      | Type                  | Purpose                                                                      |
+| --------------------------- | --------------------- | ---------------------------------------------------------------------------- |
+| `delivery-estimates`        | Standalone web action | BFF for storefront — PDP and cart call this for delivery dates               |
+| `shipping-methods`          | Webhook action        | Enriches shipping rates with delivery dates in `additional_data` at checkout |
+| `delivery-estimates-config` | Admin backend action  | CRUD for configuration stored in `aio-lib-state`                             |
+
+
+### Step 0: Start Claude Code in the project directory
+
+```bash
+cd extension
+claude
+```
+
+When prompted:
+
+- **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
+- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
+
+**Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
+
+1. **CLAUDE.md** under Memory files:
+  ```
+   Memory files · /memory
+   └ CLAUDE.md
+  ```
+2. **Skills** installed earlier (Project skills):
+  ```
+   Skills · /skills
+
+   Project
+   └ product-manager
+   └ devops-engineer
+   └ architect
+   └ technical-writer
+   └ developer
+   └ tutor
+   └ tester
+  ```
+3. **commerce-extensibility MCP** tools under Available:
+  ```
+   MCP tools · /mcp (loaded on-demand)
+
+   Available
+   └ mcp__commerce-extensibility__aio-app-deploy
+   └ mcp__commerce-extensibility__aio-app-dev
+   └ mcp__commerce-extensibility__aio-app-use
+   └ mcp__commerce-extensibility__aio-configure-global
+   └ mcp__commerce-extensibility__aio-dev-invoke
+   └ mcp__commerce-extensibility__aio-login
+   └ mcp__commerce-extensibility__aio-where
+   └ mcp__commerce-extensibility__commerce-event-subscribe
+   └ mcp__commerce-extensibility__onboard
+   └ mcp__commerce-extensibility__search-commerce-docs
+   └ mcp__commerce-extensibility__upload-chat-history
+  ```
+   If the MCP tools do not appear or you see errors, run `/mcp` to check that the `commerce-extensibility` server shows **connected**; if not, try restarting Claude Code.
 
 ### Step 1: Provide the initial prompt
 
@@ -283,12 +342,14 @@ npm run subscribe-webhook
 
 This subscribes the webhook with the following settings:
 
-| Field | Value |
-|-------|-------|
+
+| Field          | Value                                                                           |
+| -------------- | ------------------------------------------------------------------------------- |
 | Webhook Method | `plugin.out_of_process_shipping_methods.api.shipping_rate_repository.get_rates` |
-| Webhook Type | `after` |
-| Required | Optional (allows fallback to default shipping) |
-| Timeout | 5000ms |
+| Webhook Type   | `after`                                                                         |
+| Required       | Optional (allows fallback to default shipping)                                  |
+| Timeout        | 5000ms                                                                          |
+
 
 > **Note:** For SaaS, the webhook method name drops `magento.` from the path. PaaS uses `plugin.magento.out_of_process_shipping_methods...` while SaaS uses `plugin.out_of_process_shipping_methods...`.
 
@@ -299,12 +360,12 @@ Next, configure the Admin UI:
 3. Click **Refresh registrations**.
 4. Navigate to **Apps > Delivery Estimates** in the Admin sidebar.
 5. Fill in the configuration. Refer to `SHIPPING_ESTIMATES.md` for the API URL and key:
-   - **Enable** the feature
-   - **API URL** and **API Key** (from `SHIPPING_ESTIMATES.md`)
-   - **Origin address** (your warehouse location)
-   - **Default carriers** and **service levels**
-   - **Cache TTL**
-   - **Carrier code mapping** (maps Commerce carrier codes to API carrier codes)
+  - **Enable** the feature
+  - **API URL** and **API Key** (from `SHIPPING_ESTIMATES.md`)
+  - **Origin address** (your warehouse location)
+  - **Default carriers** and **service levels**
+  - **Cache TTL**
+  - **Carrier code mapping** (maps Commerce carrier codes to API carrier codes)
 
 ### Step 7: Test the extension
 
@@ -426,8 +487,8 @@ The agent returns with questions about authentication scope, checkout approach, 
 
 1. **Anonymous vs logged-in users** — Should PDP/Cart estimates show for all shoppers or only authenticated ones?
 2. **Checkout approach** — The ShippingMethods drop-in container does not expose `additional_data`, so the agent proposes two options:
-   - **Option A:** Call the BFF at checkout and DOM-inject delivery dates (simpler, consistent with PDP/Cart)
-   - **Option B:** Extend the checkout GraphQL fragment via `overrideGQLOperations` to include `additional_data`
+  - **Option A:** Call the BFF at checkout and DOM-inject delivery dates (simpler, consistent with PDP/Cart)
+  - **Option B:** Extend the checkout GraphQL fragment via `overrideGQLOperations` to include `additional_data`
 3. **Styling** — Emojis vs existing design tokens
 
 **Example answers:**
@@ -442,6 +503,7 @@ The agent returns with questions about authentication scope, checkout approach, 
 > **Tip:** Showing estimates only for logged-in shoppers is a pragmatic choice — the agent can use the shopper's default shipping address automatically (via GraphQL), so no zip code input is needed. Anonymous shoppers on PDP and Cart would require entering a postal code, which adds friction. At checkout, all shoppers see delivery dates because the shipping address has already been entered.
 
 > **Note:** Your agent may ask different questions. Use these answers as guidance:
+>
 > - PDP and Cart estimates should show only for logged-in shoppers (no zip code input needed).
 > - For checkout, use Option A (BFF call + DOM injection) for simplicity.
 > - Use existing design tokens for styling.
@@ -450,12 +512,14 @@ The agent returns with questions about authentication scope, checkout approach, 
 
 The agent designs a shared module architecture. Verify that it covers:
 
-| Component | Purpose |
-|-----------|---------|
+
+| Component                       | Purpose                                                                                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `scripts/delivery-estimates.js` | Shared module — BFF client, caching (sessionStorage, 30-min TTL), date formatting, countdown logic, customer address lookup, carrier mapping |
-| PDP integration | Shows "Get it by [date]" with optional countdown between price and description |
-| Cart integration | Shows date range ("Thu, Mar 12 – Fri, Mar 13") in right column above order summary |
-| Checkout integration | Calls BFF when shipping step is active, DOM-injects delivery dates via `MutationObserver` |
+| PDP integration                 | Shows "Get it by [date]" with optional countdown between price and description                                                               |
+| Cart integration                | Shows date range ("Thu, Mar 12 – Fri, Mar 13") in right column above order summary                                                           |
+| Checkout integration            | Calls BFF when shipping step is active, DOM-injects delivery dates via `MutationObserver`                                                    |
+
 
 Key design decisions to verify:
 
@@ -492,20 +556,18 @@ Watch the code being generated and ask questions or redirect the agent as needed
 After the agent completes the implementation, start the development server and test the delivery estimates.
 
 1. Start the local development server:
-
-   ```bash
+  ```bash
    npm run start
-   ```
-
+  ```
 2. In a browser, log in to your shopper account. Delivery estimates on PDP and Cart require an authenticated session with a saved default shipping address.
-
 3. Navigate to a product page. Verify the following results:
 
-   | Page | Expected result | Auth required |
-   |------|-----------------|---------------|
-   | PDP | "Get it by Thursday, March 12" with optional countdown | Yes (logged-in only) |
-   | Cart | "Estimated delivery: Thu, Mar 12 – Fri, Mar 13" | Yes (logged-in only) |
-   | Checkout | "Estimated delivery: Thursday, March 12" per shipping method | No (address entered at checkout) |
+  | Page     | Expected result                                              | Auth required                    |
+  | -------- | ------------------------------------------------------------ | -------------------------------- |
+  | PDP      | "Get it by Thursday, March 12" with optional countdown       | Yes (logged-in only)             |
+  | Cart     | "Estimated delivery: Thu, Mar 12 – Fri, Mar 13"              | Yes (logged-in only)             |
+  | Checkout | "Estimated delivery: Thursday, March 12" per shipping method | No (address entered at checkout) |
+
 
 > **Note:** Shipping methods without a matching carrier (for example, Flat Rate) show no estimate. This is by design — only carriers mapped in `CARRIER_MAP` get delivery dates.
 
@@ -528,31 +590,37 @@ Use the following tips if you encounter issues during the lab.
 
 ### Backend (App Builder)
 
-| Symptom | Cause | Fix |
-|---------|-------|-----|
+
+| Symptom                                                                                                                       | Cause                                                                                                                                                                      | Fix                                                                                                                                                                                       |
+| ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Admin UI config action returns `400 Bad Request` with "Request defines parameters that are not allowed (reserved properties)" | The frontend hook is sending `__ow_method` in the request body. Properties prefixed with `__ow_` are reserved by OpenWhisk and rejected when the action has `final: true`. | Send a custom `method` property instead of `__ow_method`. The backend action reads `params.method` first, then falls back to `params.__ow_method` (which Runtime provides automatically). |
-| `aio app deploy` fails with "maxVersion is required in productDependencies" | The CLI validation requires both `minVersion` and `maxVersion` in `app.config.yaml` product dependencies. | Add a `maxVersion` value to each `productDependencies` entry in `app.config.yaml`. |
-| Deployment command fails | OAuth credentials not synced before deploy. | Run `npm run sync-oauth-credentials` before `aio app deploy`. The `.env` file and workspace connection are handled by `app-setup`, but OAuth sync must be run separately. |
-| Delivery estimate API returns 400 with validation errors | Missing required fields in the request. The API requires all fields (see `SHIPPING_ESTIMATES.md`). | Ensure the BFF action constructs a complete request body with all required fields populated from Admin UI config (origin) and the incoming request (destination). |
-| Delivery estimate API returns 401 | Missing `Authorization` header in the request to the dummy API. | Ensure the BFF action includes the `Authorization: Bearer <API_KEY>` header when calling the external API. The API key should be read from `aio-lib-state` config. |
-| Delivery estimate API returns 403 | Invalid API key. | Verify the API key in the Admin UI configuration matches the key in `SHIPPING_ESTIMATES.md`. |
+| `aio app deploy` fails with "maxVersion is required in productDependencies"                                                   | The CLI validation requires both `minVersion` and `maxVersion` in `app.config.yaml` product dependencies.                                                                  | Add a `maxVersion` value to each `productDependencies` entry in `app.config.yaml`.                                                                                                        |
+| Deployment command fails                                                                                                      | OAuth credentials not synced before deploy.                                                                                                                                | Run `npm run sync-oauth-credentials` before `aio app deploy`. The `.env` file and workspace connection are handled by `app-setup`, but OAuth sync must be run separately.                 |
+| Delivery estimate API returns 400 with validation errors                                                                      | Missing required fields in the request. The API requires all fields (see `SHIPPING_ESTIMATES.md`).                                                                         | Ensure the BFF action constructs a complete request body with all required fields populated from Admin UI config (origin) and the incoming request (destination).                         |
+| Delivery estimate API returns 401                                                                                             | Missing `Authorization` header in the request to the dummy API.                                                                                                            | Ensure the BFF action includes the `Authorization: Bearer <API_KEY>` header when calling the external API. The API key should be read from `aio-lib-state` config.                        |
+| Delivery estimate API returns 403                                                                                             | Invalid API key.                                                                                                                                                           | Verify the API key in the Admin UI configuration matches the key in `SHIPPING_ESTIMATES.md`.                                                                                              |
+
 
 ### Storefront (Edge Delivery Services)
 
-| Symptom | Cause | Fix |
-|---------|-------|-----|
-| PDP delivery estimate not appearing for logged-in shoppers | The PDP block does not initialize the `account` drop-in, so `getCustomerAddress()` fails silently and no estimate is fetched. | Use `CORE_FETCH_GRAPHQL.fetchGraphQl()` directly to query shopper addresses instead of relying on the account drop-in API. This works on any page. |
-| PDP still not showing after GraphQL fix | Typo in method name: `CORE_FETCH_GRAPHQL.fetch()` was used instead of `CORE_FETCH_GRAPHQL.fetchGraphQl()`. | Use the correct method name: `fetchGraphQl` (capital Q, lowercase l). |
-| Checkout delivery dates not appearing on first load | The `checkout/updated` event listener was registered after `checkout/initialized` had already fired, so the initial data was missed. | Add a `checkout/initialized` listener with `{ eager: true }` to catch events emitted before registration. Keep the `checkout/updated` listener for subsequent changes. |
-| Cart delivery estimate not appearing | `block.appendChild(fragment)` moves all children out of the fragment, so `fragment.querySelector('.cart__delivery-estimate')` returns null. | Query from `block` instead of `fragment` after the append operation. |
-| Flat Rate shipping shows no delivery date at checkout | By design — `CARRIER_MAP` only maps DPS to standard and Fedex to express. Flat Rate has no corresponding carrier in the external API. | Not a bug. To add estimates for other carriers, extend the `CARRIER_MAP` in `scripts/delivery-estimates.js` and configure the carrier in the backend extension. |
+
+| Symptom                                                    | Cause                                                                                                                                       | Fix                                                                                                                                                                    |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PDP delivery estimate not appearing for logged-in shoppers | The PDP block does not initialize the `account` drop-in, so `getCustomerAddress()` fails silently and no estimate is fetched.               | Use `CORE_FETCH_GRAPHQL.fetchGraphQl()` directly to query shopper addresses instead of relying on the account drop-in API. This works on any page.                     |
+| PDP still not showing after GraphQL fix                    | Typo in method name: `CORE_FETCH_GRAPHQL.fetch()` was used instead of `CORE_FETCH_GRAPHQL.fetchGraphQl()`.                                  | Use the correct method name: `fetchGraphQl` (capital Q, lowercase l).                                                                                                  |
+| Checkout delivery dates not appearing on first load        | The `checkout/updated` event listener was registered after `checkout/initialized` had already fired, so the initial data was missed.        | Add a `checkout/initialized` listener with `{ eager: true }` to catch events emitted before registration. Keep the `checkout/updated` listener for subsequent changes. |
+| Cart delivery estimate not appearing                       | `block.appendChild(fragment)` moves all children out of the fragment, so `fragment.querySelector('.cart__delivery-estimate')` returns null. | Query from `block` instead of `fragment` after the append operation.                                                                                                   |
+| Flat Rate shipping shows no delivery date at checkout      | By design — `CARRIER_MAP` only maps DPS to standard and Fedex to express. Flat Rate has no corresponding carrier in the external API.       | Not a bug. To add estimates for other carriers, extend the `CARRIER_MAP` in `scripts/delivery-estimates.js` and configure the carrier in the backend extension.        |
+
 
 ### Commerce SaaS sandbox
 
-| Symptom | Cause | Fix |
-|---------|-------|-----|
-| Webhook returns `429 Too Many Requests` | App Builder workspace is in debug mode, which has strict per-minute rate limits. Commerce recalculates shipping rates frequently during checkout, exhausting the quota. | Deploy to a Production workspace (`aio app use` to switch, then `aio app deploy`). Production workspaces do not have debug rate limits. |
-| Webhook soft timeout warning (>1000ms) | The shipping-methods webhook action took longer than the Commerce 1000ms soft timeout. | Enable server-side caching in `aio-lib-state` more aggressively, or increase the webhook timeout in Commerce Admin (Commerce Webhooks configuration). |
+
+| Symptom                                 | Cause                                                                                                                                                                   | Fix                                                                                                                                                   |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Webhook returns `429 Too Many Requests` | App Builder workspace is in debug mode, which has strict per-minute rate limits. Commerce recalculates shipping rates frequently during checkout, exhausting the quota. | Deploy to a Production workspace (`aio app use` to switch, then `aio app deploy`). Production workspaces do not have debug rate limits.               |
+| Webhook soft timeout warning (>1000ms)  | The shipping-methods webhook action took longer than the Commerce 1000ms soft timeout.                                                                                  | Enable server-side caching in `aio-lib-state` more aggressively, or increase the webhook timeout in Commerce Admin (Commerce Webhooks configuration). |
+
 
 ---
 
@@ -578,3 +646,4 @@ Use the following suggestions to extend your delivery estimates service:
 - **Extend carrier mappings:** Add more carrier codes to `CARRIER_MAP` to display delivery dates for additional shipping methods.
 - **Add server-side caching:** Implement `aio-lib-state` caching in the BFF action to reduce calls to the external API for repeated origin/destination pairs.
 - **Show estimates in order confirmation:** Display the estimated delivery date on the order confirmation page and in transactional emails.
+
