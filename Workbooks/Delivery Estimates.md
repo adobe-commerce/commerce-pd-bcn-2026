@@ -393,7 +393,7 @@ in the storefront workspace with the corresponding agent. Also give me a
 prompt that I could use in that workspace.
 ```
 
-The agent produces `docs/STOREFRONT_API_SPEC.md` with the full BFF endpoint contract (request/response format, example payloads, error handling) and a ready-to-use prompt for the storefront workspace. Copy this file into your storefront project before starting the storefront dev steps.
+The agent produces `STOREFRONT_API_SPEC.md` with the full BFF endpoint contract (request/response format, example payloads, error handling) and a ready-to-use prompt for the storefront workspace. Copy this file into your storefront project before starting the storefront dev steps.
 
 > **Tip:** Having the agent generate both a service contract **and** a prompt for the other workspace ensures a clean handoff between the backend and storefront teams (or agents). The storefront agent can start working immediately without needing to ask questions about the API.
 
@@ -422,17 +422,20 @@ When prompted:
 After the command completes, copy the `STOREFRONT_API_SPEC.md` file (generated in Part 1) into your storefront project:
 
 ```bash
-cp extension/docs/STOREFRONT_API_SPEC.md storefront/docs/STOREFRONT_API_SPEC.md
+cp extension/STOREFRONT_API_SPEC.md storefront/STOREFRONT_API_SPEC.md
 ```
 
-Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then start Claude Code:
+Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then, from the `storefront` directory, create a symlink so Claude Code uses the agent instructions (same approach as the extension):
 
 ```bash
 cd storefront
+ln -s AGENTS.md CLAUDE.md
 claude
 ```
 
 ### Step 1: Validate the environment
+
+First copy file `demo-config.json` to `config.json`.
 
 Open your `config.json` file and verify that the values for `commerce-core-endpoint` and `commerce-endpoint` point to your Adobe Commerce as a Cloud Service GraphQL endpoint (provided to you for this lab).
 
@@ -445,14 +448,14 @@ Open your `config.json` file and verify that the values for `commerce-core-endpo
 
 ### Step 2: Provide the initial prompt
 
-With the service contract already in your project, prompt the agent to implement the storefront integration. Before entering the prompt, switch Claude Code to **plan mode** by pressing `shift+tab`. In plan mode, the agent creates an implementation plan and waits for your approval before making any changes.
+With the service contract already in your project and AGENTS linked to CLAUDE (from the setup steps above), prompt the agent to implement the storefront integration.
 
 ```text
 I need to implement delivery date estimates on the storefront for an Adobe
 Commerce (SaaS) store using Edge Delivery Services / storefront dropins.
 The backend is already built and deployed as an App Builder extension.
 
-The full integration contract is in docs/STOREFRONT_API_SPEC.md — please
+The full integration contract is in STOREFRONT_API_SPEC.md — please
 read it first. It covers two integration points:
 
 PDP and Cart pages — Call the delivery-estimates BFF action (HTTP POST) to
@@ -479,7 +482,7 @@ STOP and ask me any clarifying questions you have about the requirements
 before you do any work.
 ```
 
-> **Tip:** The prompt is detailed because the full API contract is already available from the backend agent. By referencing `@docs/STOREFRONT_API_SPEC.md`, the agent knows the exact endpoint URL, request/response format, and error handling. The explicit requirements list prevents the agent from inventing scope. Requesting plan mode triggers the phased workflow.
+> **Tip:** The prompt is detailed because the full API contract is already available from the backend agent. By referencing `STOREFRONT_API_SPEC.md`, the agent knows the exact endpoint URL, request/response format, and error handling. The explicit requirements list prevents the agent from inventing scope. Linking AGENTS to CLAUDE ensures the agent uses the storefront project's rules and workflows.
 
 ### Step 3: Answer clarifying questions
 
