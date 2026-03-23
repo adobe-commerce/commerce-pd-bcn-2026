@@ -12,8 +12,7 @@ import { telemetryConfig } from "../telemetry.js";
 const ESTIMATES_API_URL =
   "https://pd-bcn-2026-dummy-apis.apimesh-adobe-test.workers.dev/api/shipping/estimates";
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
+const RESPONSE_HEADERS = {
   "Content-Type": "application/json",
 };
 
@@ -85,7 +84,7 @@ async function getDeliveryEstimates(params) {
       });
       return {
         statusCode: 500,
-        headers: CORS_HEADERS,
+        headers: RESPONSE_HEADERS,
         body: JSON.stringify({
           best_estimation: null,
           error: "Service configuration error",
@@ -116,7 +115,7 @@ async function getDeliveryEstimates(params) {
       });
       return {
         statusCode: 400,
-        headers: CORS_HEADERS,
+        headers: RESPONSE_HEADERS,
         body: JSON.stringify({
           best_estimation: null,
           error: "Destination is required (country_code, postal_code, city)",
@@ -180,7 +179,7 @@ async function getDeliveryEstimates(params) {
       });
       return {
         statusCode: 503,
-        headers: CORS_HEADERS,
+        headers: RESPONSE_HEADERS,
         body: JSON.stringify({
           best_estimation: null,
           error: "Service temporarily unavailable",
@@ -196,7 +195,7 @@ async function getDeliveryEstimates(params) {
 
     return {
       statusCode: HTTP_OK,
-      headers: CORS_HEADERS,
+      headers: RESPONSE_HEADERS,
       body: JSON.stringify({ best_estimation: bestEstimation }),
     };
   } catch (err) {
@@ -207,7 +206,7 @@ async function getDeliveryEstimates(params) {
     });
     return {
       statusCode: 500,
-      headers: CORS_HEADERS,
+      headers: RESPONSE_HEADERS,
       body: JSON.stringify({
         best_estimation: null,
         error: "Internal server error",
