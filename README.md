@@ -66,6 +66,14 @@ Open the workbook for your assigned use case and follow the steps from **Step 3*
 | 2 | In-Stock Notifications | [In Stock Notifications](Workbooks/In%20Stock%20Notifications.md) |
 | 3 | Delivery Estimates | [Delivery Estimates](Workbooks/Delivery%20Estimates.md) |
 
+## Repository structure
+
+| Directory | Contents |
+|-----------|----------|
+| `Workbooks/` | Step-by-step lab workbooks for each use case. |
+| `Solutions/` | Reference implementations for each use case (App Builder extensions). |
+| `API_Contracts/` | External API contracts used by the extensions. |
+
 ## Troubleshooting
 
 | Issue | Resolution |
