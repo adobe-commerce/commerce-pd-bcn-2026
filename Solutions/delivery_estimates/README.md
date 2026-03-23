@@ -163,9 +163,9 @@ docs/
 
 - **[Shipping Estimates API Contract](docs/SHIPPING_ESTIMATES.md)** — upstream
   API reference including request/response shapes and edge cases
-- **[Storefront API Spec](STOREFRONT_API_SPEC.md)** — how to call the
+- **[Storefront API Spec](docs/STOREFRONT_API_SPEC.md)** — how to call the
   `get-delivery-estimates` action from an EDS storefront
-- **[API Spec](API_SPEC.md)** — detailed endpoint contract for the BFF action
+- **[API Spec](docs/API_SPEC.md)** — detailed endpoint contract for the BFF action
 
 ## References
 

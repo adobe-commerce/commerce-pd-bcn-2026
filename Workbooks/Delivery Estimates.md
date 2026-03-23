@@ -365,12 +365,13 @@ The response should include an `estimates` array and a `best_estimation` object 
 Now that the backend is complete, ask the agent to create a service contract for the storefront work:
 
 ```text
-Can you produce a spec, let's call it STOREFRONT_API_SPEC so I can use it
-in the storefront workspace with the corresponding agent. Also give me a
-prompt that I could use in that workspace.
+Can you produce a spec, let's call it STOREFRONT_API_SPEC and place it in
+the docs/ folder so I can use it in the storefront workspace with the
+corresponding agent. Also give me a prompt that I could use in that
+workspace.
 ```
 
-The agent produces `STOREFRONT_API_SPEC.md` with the full BFF endpoint contract (request/response format, example payloads, error handling) and a ready-to-use prompt for the storefront workspace. Copy this file into your storefront project before starting the storefront dev steps.
+The agent produces `docs/STOREFRONT_API_SPEC.md` with the full BFF endpoint contract (request/response format, example payloads, error handling) and a ready-to-use prompt for the storefront workspace. Copy this file into your storefront project before starting the storefront dev steps.
 
 > **Tip:** Having the agent generate both a service contract **and** a prompt for the other workspace ensures a clean handoff between the backend and storefront teams (or agents). The storefront agent can start working immediately without needing to ask questions about the API.
 
@@ -396,13 +397,14 @@ When prompted:
 2. **Enter a folder name** — Use `storefront`.
 3. **Select your coding agent** — Choose **Claude Code**.
 
-After the command completes, copy the `STOREFRONT_API_SPEC.md` file (generated in Part 1) into your storefront project:
+After the command completes, copy the `STOREFRONT_API_SPEC.md` file (generated in Part 1) into your storefront project. Create the `storefront/docs` directory if it does not exist:
 
 ```bash
-cp extension/STOREFRONT_API_SPEC.md storefront/STOREFRONT_API_SPEC.md
+mkdir -p storefront/docs
+cp extension/docs/STOREFRONT_API_SPEC.md storefront/docs/STOREFRONT_API_SPEC.md
 ```
 
-> **Windows:** `copy extension\STOREFRONT_API_SPEC.md storefront\STOREFRONT_API_SPEC.md`
+> **Windows:** `copy extension\docs\STOREFRONT_API_SPEC.md storefront\docs\STOREFRONT_API_SPEC.md`
 
 Save the following Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory:
 
@@ -511,7 +513,7 @@ I need to implement delivery date estimates on the storefront for an Adobe
 Commerce (SaaS) store using Edge Delivery Services / storefront dropins.
 The backend is already built and deployed as an App Builder extension.
 
-The full integration contract is in STOREFRONT_API_SPEC.md — please
+The full integration contract is in docs/STOREFRONT_API_SPEC.md — please
 read it first. It covers two integration points:
 
 PDP and Cart pages — Call the delivery-estimates BFF action (HTTP POST) to
