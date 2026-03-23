@@ -129,11 +129,13 @@ After the command completes, save the following Claude Code configuration to `.c
 
 > **Note:** The `API_KEY` will be provided during the lab.
 
-Then, from the `extension` directory, create a symlink so Claude Code uses the agent instructions:
+Then rename `AGENTS.md` to `CLAUDE.md` in the project directory so Claude Code can use it as its instructions file:
 
 ```bash
-ln -s AGENTS.md CLAUDE.md
+mv extension/AGENTS.md extension/CLAUDE.md
 ```
+
+> **Windows:** `move extension\AGENTS.md extension\CLAUDE.md`
 
 ### Step 4: Copy the API contract into your project
 
@@ -403,11 +405,18 @@ cp extension/STOREFRONT_API_SPEC.md storefront/STOREFRONT_API_SPEC.md
 
 > **Windows:** `copy extension\STOREFRONT_API_SPEC.md storefront\STOREFRONT_API_SPEC.md`
 
-Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then, from the `storefront` directory, create a symlink so Claude Code uses the agent instructions (same approach as the extension) and start Claude Code:
+Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then rename `AGENTS.md` to `CLAUDE.md` in the storefront project so Claude Code can use it as its instructions file:
+
+```bash
+mv storefront/AGENTS.md storefront/CLAUDE.md
+```
+
+> **Windows:** `move storefront\AGENTS.md storefront\CLAUDE.md`
+
+Then start Claude Code:
 
 ```bash
 cd storefront
-ln -s AGENTS.md CLAUDE.md
 claude
 ```
 
