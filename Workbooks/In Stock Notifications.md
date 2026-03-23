@@ -132,13 +132,6 @@ Save the following Claude Code configuration to `.claude/settings.local.json` in
 
 > **Note:** The `API_KEY` will be provided during the lab.
 
-Then start Claude Code in the project directory:
-
-```bash
-cd extension
-claude
-```
-
 ### Step 4: Copy the API contract into your project
 
 Copy the provided `STOCK_NOTIFICATIONS.md` file into your extension project so the agent can reference it:
@@ -166,9 +159,64 @@ You should receive a JSON response with `"success": true` and a `result` object 
 
 This section guides you through developing the App Builder middleware for the in-stock notification extension. The extension proxies subscription requests to the external Stock Notifications API (handling authentication server-side) and detects when products come back in stock through Commerce events and a scheduled fallback.
 
-### Step 1: Provide the initial prompt
+### Step 0: Start Claude Code in the project directory
 
-Verify that the MCP tools are available by running `/mcp` in Claude Code. Check that the `commerce-extensibility` server is listed and shows a `connected` status. If you see errors, try restarting Claude Code.
+```bash
+cd extension
+claude
+```
+
+When prompted:
+
+- **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
+- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
+
+**Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
+
+1. **CLAUDE.md** under Memory files:
+
+   ```
+   Memory files · /memory
+   └ CLAUDE.md
+   ```
+
+2. **Skills** installed earlier (Project skills):
+
+   ```
+   Skills · /skills
+
+   Project
+   └ product-manager
+   └ devops-engineer
+   └ architect
+   └ technical-writer
+   └ developer
+   └ tutor
+   └ tester
+   ```
+
+3. **commerce-extensibility MCP** tools under Available:
+
+   ```
+   MCP tools · /mcp (loaded on-demand)
+
+   Available
+   └ mcp__commerce-extensibility__aio-app-deploy
+   └ mcp__commerce-extensibility__aio-app-dev
+   └ mcp__commerce-extensibility__aio-app-use
+   └ mcp__commerce-extensibility__aio-configure-global
+   └ mcp__commerce-extensibility__aio-dev-invoke
+   └ mcp__commerce-extensibility__aio-login
+   └ mcp__commerce-extensibility__aio-where
+   └ mcp__commerce-extensibility__commerce-event-subscribe
+   └ mcp__commerce-extensibility__onboard
+   └ mcp__commerce-extensibility__search-commerce-docs
+   └ mcp__commerce-extensibility__upload-chat-history
+   ```
+
+   If the MCP tools do not appear or you see errors, run `/mcp` to check that the `commerce-extensibility` server shows **connected**; if not, try restarting Claude Code.
+
+### Step 1: Provide the initial prompt
 
 Give the agent the API contract for context and prompt it to begin. Telling the agent to stop and ask questions helps you steer the implementation early.
 
