@@ -285,7 +285,7 @@ The agent gives you the option to create a detailed implementation plan or to co
 - If you want a reviewable plan that you can execute in phases with more control, select the first option.
 - If you want the agent to do the full implementation with minimal intervention, select the second option.
 
-### Step 5: Deploy the extension
+### Step 5: Clean up and deploy
 
 Once the agent completes the implementation, you can deploy straight away. If the agent does not suggest next steps, ask it what you should do next (for example: *What are the next steps to deploy and test this extension?*).
 
