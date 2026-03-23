@@ -420,9 +420,10 @@ When prompted:
 3. **Select your coding agent** — Choose **Claude Code**.
 4. **Select your organization, project, and workspace** — Use the same seat-number project as the extension.
 
-After the command completes, copy the `OUT_OF_STOCK_NOTIFICATION_CONTRACT.md` file (generated in the extension section) into your storefront project:
+After the command completes, copy the `OUT_OF_STOCK_NOTIFICATION_CONTRACT.md` file (generated in the extension section) into your storefront project. Create the `storefront/docs` directory if it does not exist:
 
 ```bash
+mkdir -p storefront/docs
 cp extension/docs/OUT_OF_STOCK_NOTIFICATION_CONTRACT.md storefront/docs/OUT_OF_STOCK_NOTIFICATION_CONTRACT.md
 ```
 
