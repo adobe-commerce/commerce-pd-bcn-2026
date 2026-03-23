@@ -437,7 +437,24 @@ mv storefront/AGENTS.md storefront/CLAUDE.md
 
 > **Windows:** `move storefront\AGENTS.md storefront\CLAUDE.md`
 
-Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then start Claude Code:
+Save the following Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory:
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_USE_FOUNDRY": "1",
+    "ANTHROPIC_FOUNDRY_API_KEY": "<API_KEY>",
+    "ANTHROPIC_FOUNDRY_RESOURCE": "commerce-labs-resource",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-4-6",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-4-5",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-4-6"
+  }
+}
+```
+
+> **Note:** The `API_KEY` will be provided during the lab.
+
+Then start Claude Code:
 
 ```bash
 cd storefront
