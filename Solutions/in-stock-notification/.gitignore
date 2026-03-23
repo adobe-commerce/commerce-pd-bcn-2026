@@ -17,6 +17,9 @@ workspace.json
 # Adobe I/O console config
 console.json
 
+# Starter kit scaffolding
+.github
+
 # Test output
 junit.xml
 
