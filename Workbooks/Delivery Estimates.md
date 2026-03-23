@@ -4,7 +4,7 @@ This workbook guides you through building a delivery date estimates extension fo
 
 You build two parts:
 
-- **App Builder extension** — A backend-for-frontend (BFF) action that wraps an external delivery estimate API, a webhook that enriches shipping methods with delivery dates at checkout, and an Admin UI configuration page for managing settings without redeployment.
+- **App Builder extension** — A backend-for-frontend (BFF) action that wraps an external delivery estimate API, a webhook that enriches shipping methods with delivery dates at checkout.
 - **Storefront integration** — Delivery date estimates displayed on the product detail page (PDP), cart page, and checkout page using Edge Delivery Services drop-in components and a shared client module.
 
 > **Note:** AI agents are non-deterministic. The prompts, questions, and outputs in this workbook are examples. Your agent may produce different questions, requirements, or architecture proposals. Use the examples to steer the agent toward a similar outcome.
@@ -258,7 +258,7 @@ STOP and ask me any clarifying questions you have about the requirements
 before you do any work.
 ```
 
-> **Tip:** Referencing the API contract file (`@docs/SHIPPING_ESTIMATES.md`) in the prompt gives the agent concrete context about the third-party API — endpoint, auth, required fields, response shape, and error codes. The agent uses this to design the BFF action, shared HTTP client, and Admin UI configuration fields. Telling the agent to STOP and ask questions triggers the guided workflow.
+> **Tip:** Referencing the API contract file (`@docs/SHIPPING_ESTIMATES.md`) in the prompt gives the agent concrete context about the third-party API — endpoint, auth, required fields, response shape, and error codes. The agent uses this to design the BFF action. Telling the agent to STOP and ask questions triggers the guided workflow.
 
 ### Step 2: Answer the agent's questions
 
@@ -335,15 +335,9 @@ aio app deploy
 npm run create-shipping-carriers
 ```
 
-### Step 6: Configure webhook and Admin UI
+### Step 6: Configure webhook
 
-After deploying, configure the shipping webhook. The agent can create a script to subscribe programmatically:
-
-```bash
-npm run subscribe-webhook
-```
-
-This subscribes the webhook with the following settings:
+After deploying, configure the shipping webhook with the following settings:
 
 
 | Field          | Value                                                                           |
@@ -356,19 +350,6 @@ This subscribes the webhook with the following settings:
 
 > **Note:** For SaaS, the webhook method name drops `magento.` from the path. PaaS uses `plugin.magento.out_of_process_shipping_methods...` while SaaS uses `plugin.out_of_process_shipping_methods...`.
 
-Next, configure the Admin UI:
-
-1. Enable the **Admin UI SDK** (**Stores > Settings > Configuration > Adobe Services > Admin UI SDK > Enable > Yes**).
-2. Configure extensions — select your App Builder workspace and extension.
-3. Click **Refresh registrations**.
-4. Navigate to **Apps > Delivery Estimates** in the Admin sidebar.
-5. Fill in the configuration. Refer to `SHIPPING_ESTIMATES.md` for the API URL and key:
-  - **Enable** the feature
-  - **API URL** and **API Key** (from `SHIPPING_ESTIMATES.md`)
-  - **Origin address** (your warehouse location)
-  - **Default carriers** and **service levels**
-  - **Cache TTL**
-  - **Carrier code mapping** (maps Commerce carrier codes to API carrier codes)
 
 ### Step 7: Test the extension
 
@@ -635,7 +616,6 @@ Here is a summary of the topics covered in this lab:
 
 - **BFF pattern:** Building a backend-for-frontend action that wraps the external API, keeps credentials server-side, and centralizes caching.
 - **Webhook enrichment:** Extending the shipping-methods webhook to inject delivery dates into each shipping option at checkout.
-- **Admin UI configurability:** Adding a configuration page using the Admin UI SDK so merchants can manage API settings, origin address, and carrier mappings without redeployment.
 - **Service contracts:** Creating API contracts that bridge backend extensions and storefront implementations.
 - **Storefront integration:** Displaying delivery estimates on PDP ("Get it by"), cart (date range), and checkout (per shipping method) using a shared client module.
 - **Non-blocking UX:** Ensuring delivery estimates never block the purchase flow — pages render first and estimates appear asynchronously.
