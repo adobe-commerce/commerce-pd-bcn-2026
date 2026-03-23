@@ -144,6 +144,8 @@ mkdir -p extension/docs
 cp API_Contracts/SHIPPING_ESTIMATES.md extension/docs/SHIPPING_ESTIMATES.md
 ```
 
+> **Windows:** `copy API_Contracts\SHIPPING_ESTIMATES.md extension\docs\SHIPPING_ESTIMATES.md`
+
 ### Step 5: Verify the API is reachable
 
 Refer to `SHIPPING_ESTIMATES.md` for the full API contract, authentication details, and example requests. Run a quick test to confirm connectivity:
@@ -233,8 +235,6 @@ When prompted:
 Verify that the MCP tools are available by running `/mcp` in Claude Code. Check that the `commerce-extensibility` server is listed and shows a `connected` status. If you see errors, try restarting Claude Code.
 
 Give the agent the API contract for context and prompt it to begin. Telling the agent to stop and ask questions helps you steer the implementation early.
-
-Before entering the prompt, switch Claude Code to **plan mode** by pressing `shift+tab`. In plan mode, the agent creates an implementation plan and waits for your approval before making any changes, giving you more control over the process.
 
 Enter the following prompt in Claude Code:
 
@@ -406,7 +406,9 @@ After the command completes, copy the `STOREFRONT_API_SPEC.md` file (generated i
 cp extension/STOREFRONT_API_SPEC.md storefront/STOREFRONT_API_SPEC.md
 ```
 
-Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then, from the `storefront` directory, create a symlink so Claude Code uses the agent instructions (same approach as the extension):
+> **Windows:** `copy extension\STOREFRONT_API_SPEC.md storefront\STOREFRONT_API_SPEC.md`
+
+Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then, from the `storefront` directory, create a symlink so Claude Code uses the agent instructions (same approach as the extension) and start Claude Code:
 
 ```bash
 cd storefront
@@ -463,7 +465,7 @@ STOP and ask me any clarifying questions you have about the requirements
 before you do any work.
 ```
 
-> **Tip:** The prompt is detailed because the full API contract is already available from the backend agent. By referencing `STOREFRONT_API_SPEC.md`, the agent knows the exact endpoint URL, request/response format, and error handling. The explicit requirements list prevents the agent from inventing scope. Linking AGENTS to CLAUDE ensures the agent uses the storefront project's rules and workflows.
+> **Tip:** The prompt is detailed because the full API contract is already available from the backend agent. By referencing `@docs/STOREFRONT_API_SPEC.md`, the agent knows the exact endpoint URL, request/response format, and error handling. The explicit requirements list prevents the agent from inventing scope. Linking AGENTS to CLAUDE ensures the agent uses the storefront project's rules and workflows.
 
 ### Step 3: Answer clarifying questions
 

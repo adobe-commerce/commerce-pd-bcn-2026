@@ -1,0 +1,147 @@
+get-product-ugc:
+  function: ./get-product-ugc/index.js
+  web: 'yes'
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    UGC_API_BEARER_TOKEN: $UGC_API_BEARER_TOKEN
+    UGC_API_BASE_URL: $UGC_API_BASE_URL
+  annotations:
+    require-adobe-auth: false
+    final: true
+
+get-reviews:
+  function: ./get-reviews/index.js
+  web: 'yes'
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    UGC_API_BEARER_TOKEN: $UGC_API_BEARER_TOKEN
+    UGC_API_BASE_URL: $UGC_API_BASE_URL
+  annotations:
+    require-adobe-auth: false
+    final: true
+
+create-review:
+  function: ./create-review/index.js
+  web: 'yes'
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    UGC_API_BEARER_TOKEN: $UGC_API_BEARER_TOKEN
+    UGC_API_BASE_URL: $UGC_API_BASE_URL
+  annotations:
+    require-adobe-auth: false
+    raw-http: true
+    final: true
+
+delete-review:
+  function: ./delete-review/index.js
+  web: 'yes'
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    UGC_API_BEARER_TOKEN: $UGC_API_BEARER_TOKEN
+    UGC_API_BASE_URL: $UGC_API_BASE_URL
+  annotations:
+    require-adobe-auth: false
+    final: true
+
+get-ratings:
+  function: ./get-ratings/index.js
+  web: 'yes'
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    UGC_API_BEARER_TOKEN: $UGC_API_BEARER_TOKEN
+    UGC_API_BASE_URL: $UGC_API_BASE_URL
+  annotations:
+    require-adobe-auth: false
+    final: true
+
+create-rating:
+  function: ./create-rating/index.js
+  web: 'yes'
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    UGC_API_BEARER_TOKEN: $UGC_API_BEARER_TOKEN
+    UGC_API_BASE_URL: $UGC_API_BASE_URL
+  annotations:
+    require-adobe-auth: false
+    raw-http: true
+    final: true
+
+delete-rating:
+  function: ./delete-rating/index.js
+  web: 'yes'
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    UGC_API_BEARER_TOKEN: $UGC_API_BEARER_TOKEN
+    UGC_API_BASE_URL: $UGC_API_BASE_URL
+  annotations:
+    require-adobe-auth: false
+    final: true
+
+get-questions:
+  function: ./get-questions/index.js
+  web: 'yes'
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    UGC_API_BEARER_TOKEN: $UGC_API_BEARER_TOKEN
+    UGC_API_BASE_URL: $UGC_API_BASE_URL
+  annotations:
+    require-adobe-auth: false
+    final: true
+
+create-question:
+  function: ./create-question/index.js
+  web: 'yes'
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    UGC_API_BEARER_TOKEN: $UGC_API_BEARER_TOKEN
+    UGC_API_BASE_URL: $UGC_API_BASE_URL
+  annotations:
+    require-adobe-auth: false
+    raw-http: true
+    final: true
+
+delete-question:
+  function: ./delete-question/index.js
+  web: 'yes'
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    UGC_API_BEARER_TOKEN: $UGC_API_BEARER_TOKEN
+    UGC_API_BASE_URL: $UGC_API_BASE_URL
+  annotations:
+    require-adobe-auth: false
+    final: true
+
+create-answer:
+  function: ./create-answer/index.js
+  web: 'yes'
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    UGC_API_BEARER_TOKEN: $UGC_API_BEARER_TOKEN
+    UGC_API_BASE_URL: $UGC_API_BASE_URL
+  annotations:
+    require-adobe-auth: false
+    raw-http: true
+    final: true
+
+delete-answer:
+  function: ./delete-answer/index.js
+  web: 'yes'
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    UGC_API_BEARER_TOKEN: $UGC_API_BEARER_TOKEN
+    UGC_API_BASE_URL: $UGC_API_BASE_URL
+  annotations:
+    require-adobe-auth: false
+    final: true

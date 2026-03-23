@@ -5,7 +5,7 @@ This workbook guides you through building an extension that allows customers to 
 You build two parts:
 
 - **App Builder extension** — A middleware layer that connects to the external Product Ratings, Reviews & Q&A API and exposes public REST endpoints for the storefront.
-- **Storefront integration** — A product review block on the PDP that displays reviews and Q&A, with forms for shoppers to submit reviews, questions, and answers.
+- **Storefront integration** — Product reviews and Q&A in the product details area on the PDP, with forms for shoppers to submit reviews, questions, and answers (implemented as an update to the existing product details block).
 
 > **Note:** AI agents are non-deterministic. The prompts, questions, and outputs in this workbook are examples. Your agent may produce different questions, requirements, or architecture proposals. Use the examples to steer the agent toward a similar outcome.
 
@@ -103,9 +103,19 @@ When prompted:
 1. **Select the starter kit** — Choose **Integration Starter Kit**.
 2. **Enter a folder name** — Use `extension`.
 3. **Select your coding agent** — Choose **Claude Code**.
-4. **Select your organization, project, and workspace** — Choose the Dev Console project that matches your seat number. For example, if your seat number is **07**, select the project named **PD 26 BCN 07**.
+4. **Select your organization, project, and workspace** — Select **Adobe Commerce Labs** IMS Org, then the Dev Console project that matches your seat number (e.g. **PD 26 BCN 07**), and **Stage** as the workspace.
+5. **Select your Commerce instance** — Choose the instance that matches your seat number (e.g. seat **07** → **PDBCN07**).
+6. **Enter the event prefix for your workspace** — Use the prefix that matches your seat number (e.g. seat **07** → `pdbcn07`). Use only letters, numbers, and underscores.
 
-After the command completes, save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
+After the command completes, rename `AGENTS.md` to `CLAUDE.md` in the project directory so Claude Code can use it as its instructions file:
+
+```bash
+mv extension/AGENTS.md extension/CLAUDE.md
+```
+
+> **Windows:** `move extension\AGENTS.md extension\CLAUDE.md`
+
+Save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
 
 ```json
 {
@@ -122,13 +132,6 @@ After the command completes, save the following Claude Code configuration to `.c
 
 > **Note:** The `API_KEY` will be provided during the lab.
 
-Then start Claude Code in the project directory:
-
-```bash
-cd extension
-claude
-```
-
 ### Step 4: Copy the API contract into your project
 
 Copy the provided `PRODUCT_RATINGS_AND_REVIEWS.md` file into your extension project so the agent can reference it:
@@ -136,6 +139,8 @@ Copy the provided `PRODUCT_RATINGS_AND_REVIEWS.md` file into your extension proj
 ```bash
 cp API_Contracts/PRODUCT_RATINGS_AND_REVIEWS.md extension/docs/PRODUCT_RATINGS_AND_REVIEWS.md
 ```
+
+> **Windows:** `copy API_Contracts\PRODUCT_RATINGS_AND_REVIEWS.md extension\docs\PRODUCT_RATINGS_AND_REVIEWS.md`
 
 ### Step 5: Verify the API is reachable
 
@@ -154,13 +159,66 @@ You should receive a JSON response with `"success": true` and a list of reviews 
 
 This section guides you through developing an extension to submit and view product review and Q&A content for storefronts with an Adobe Commerce as a Cloud Service backend using AI-assisted development tools. The extension integrates with the external API defined in `PRODUCT_RATINGS_AND_REVIEWS.md` and exposes public REST endpoints that the storefront can call.
 
+### Step 0: Start Claude Code in the project directory
+
+```bash
+cd extension
+claude
+```
+
+When prompted:
+
+- **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
+- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
+
+**Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
+
+1. **CLAUDE.md** under Memory files:
+
+   ```
+   Memory files · /memory
+   └ CLAUDE.md
+   ```
+
+2. **Skills** installed earlier (Project skills):
+
+   ```
+   Skills · /skills
+
+   Project
+   └ product-manager
+   └ devops-engineer
+   └ architect
+   └ technical-writer
+   └ developer
+   └ tutor
+   └ tester
+   ```
+
+3. **commerce-extensibility MCP** tools under Available:
+
+   ```
+   MCP tools · /mcp (loaded on-demand)
+
+   Available
+   └ mcp__commerce-extensibility__aio-app-deploy
+   └ mcp__commerce-extensibility__aio-app-dev
+   └ mcp__commerce-extensibility__aio-app-use
+   └ mcp__commerce-extensibility__aio-configure-global
+   └ mcp__commerce-extensibility__aio-dev-invoke
+   └ mcp__commerce-extensibility__aio-login
+   └ mcp__commerce-extensibility__aio-where
+   └ mcp__commerce-extensibility__commerce-event-subscribe
+   └ mcp__commerce-extensibility__onboard
+   └ mcp__commerce-extensibility__search-commerce-docs
+   └ mcp__commerce-extensibility__upload-chat-history
+   ```
+
+   If the MCP tools do not appear or you see errors, run `/mcp` to check that the `commerce-extensibility` server shows **connected**; if not, try restarting Claude Code.
+
 ### Step 1: Provide the initial prompt
 
-Verify that the MCP tools are available by running `/mcp` in Claude Code. Check that the `commerce-extensibility` server is listed and shows a `connected` status. If you see errors, try restarting Claude Code.
-
 Give the agent the API contract for context and prompt it to begin. Telling the agent to stop and ask questions helps you steer the implementation early.
-
-Before entering the prompt, switch Claude Code to **plan mode** by pressing `shift+tab`. In plan mode, the agent creates an implementation plan and waits for your approval before making any changes, giving you more control over the process.
 
 Enter the following prompt in Claude Code:
 
@@ -191,9 +249,9 @@ The agent returns with a series of questions it needs to answer before it can st
 **Example agent questions:**
 
 1. **REST API — host and consumers** — Should the REST API be part of this App Builder app (web actions on Adobe I/O Runtime) that storefronts call? Who calls it (EDS Storefront, custom/headless storefront, or both)? Do you need CORS or public (unauthenticated) access?
-1. **Endpoint coverage** — Should the extension expose all endpoints from the contract (reviews, ratings, Q&A, product-ugc summary), or only a subset?
-1. **Authentication storage** — Should the API key for the external service be stored in the `.env` file as an action parameter?
-1. **Endpoint mapping** — Should the extension expose the same URL paths as the external API, or use different paths?
+2. **Endpoint coverage** — Should the extension expose all endpoints from the contract (reviews, ratings, Q&A, product-ugc summary), or only a subset?
+3. **Authentication storage** — Should the API key for the external service be stored in the `.env` file as an action parameter?
+4. **Endpoint mapping** — Should the extension expose the same URL paths as the external API, or use different paths?
 
 **Example answers:**
 
@@ -229,7 +287,23 @@ The agent gives you the option to create a detailed implementation plan or to co
 
 ### Step 5: Deploy the extension
 
-After the agent completes the implementation, deploy the extension:
+Once the agent completes the implementation, you can deploy straight away. If the agent does not suggest next steps, ask it what you should do next (for example: *What are the next steps to deploy and test this extension?*).
+
+It is advisable to remove any scaffolding code from the Integration Starter Kit that is not required by the requirements we are building. You can ask the agent to do that with a prompt like:
+
+```text
+Remove any code from the Integration Starter Kit that is scaffolding or sample code
+and not needed for the product reviews, ratings, and Q&A requirements we implemented.
+Keep only what the REQUIREMENTS and our implementation need.
+```
+
+Once the cleanup is done (or if you skip it), you are ready to deploy. You can ask the agent to run the deployment with a prompt like:
+
+```text
+Deploy the extension.
+```
+
+Or run the command yourself from the extension directory:
 
 ```bash
 aio app deploy
@@ -250,25 +324,18 @@ aio app deploy
 
 ### Step 6: Test the extension
 
-Use curl to test your deployed extension endpoints. Replace `<your-runtime-url>` with your actual App Builder runtime URL (for example, `https://1172492-prodreviewqa135-stage.adobeioruntime.net`).
+Ask the agent to validate the extension by testing the deployed endpoints with curl. The agent can use your App Builder runtime URL and the fact that the external API has sample data for SKU `ADB153` (and `ADB152` for empty-state testing) to run the appropriate requests and confirm the extension behaves as expected.
 
-The external API already has sample review and Q&A content for SKU `ADB153`. Refer to `PRODUCT_RATINGS_AND_REVIEWS.md` for the complete endpoint specification.
+Example prompt:
 
-**Fetch reviews:**
-
-```bash
-API_URL="https://<your-runtime-url>/api/v1/web/product-reviews"
-
-curl -s "$API_URL/reviews-get?sku=ADB153"
+```text
+Validate the product-reviews extension we just deployed by calling all the endpoints with curl.
+Use the runtime URL for this app. Test all endpoints (e.g. for SKU ADB153) and confirm the responses look correct.
 ```
 
-**Submit a review:**
+> **Note:** If the agent detects a problem when calling the API, it may try to fix it automatically. When that happens, ensure the changed code is redeployed (for example by asking the agent to deploy again) before re-running the tests.
 
-```bash
-curl -s -X POST "$API_URL/reviews-post" \
-  -H "Content-Type: application/json" \
-  -d '{"sku":"ADB153","rating":5,"review":"Great product, highly recommend!","user":"shopper@example.com"}'
-```
+**Optional manual tests:** The curl commands below assume your shell has `API_URL` set to your deployed extension’s base URL (use the runtime URL from deployment output).
 
 **Submit a question:**
 
@@ -295,17 +362,29 @@ curl -s "$API_URL/qa-get?sku=ADB153"
 
 > **Tip:** Use SKU `ADB153` for a product that has both review and Q&A content, and `ADB152` for a product with no reviews. This data configuration enables testing both populated and empty states in the storefront.
 
+### Step 7: Create the service contract
+
+Now that the extension is deployed and tested, ask the agent to create a single service contract for the storefront work:
+
+```text
+Create an API service contract for the product reviews and Q&A proxy endpoints.
+The service contract should document the App Builder extension's public API —
+the endpoints, request/response formats, and error handling — so a frontend
+developer can implement the storefront integration without needing to reference
+the external API contract. Name this file PRODUCT_REVIEWS_API_CONTRACT.md
+```
+
 ---
 
 ## Connect to the storefront
 
-This section guides you through implementing the storefront portion of the product reviews and Q&A extension using Edge Delivery Services and AI-assisted development tools. You add a product review block to the PDP that displays both review and Q&A content, and allows shoppers to submit new content.
+This section guides you through implementing the storefront portion of the product reviews and Q&A extension using Edge Delivery Services and AI-assisted development tools. You extend the product details block on the PDP so it displays review and Q&A content, and allows shoppers to submit new content.
 
 > **Note:** The prompts provided are starting points. Although you can use them without modification, consider having a natural conversation with the agent. When working with AI-assisted development tools, there are always natural variations in the code and responses generated by the agent. If you encounter any issues with your code, ask the agent to help you debug it.
 
 ### Storefront setup
 
-Set up the storefront project using `app-setup`:
+Navigate to the folder where the `commerce-pd-bcn-2026` repo was cloned (the parent folder of `extension`). Then set up the storefront project using `app-setup`:
 
 ```bash
 aio commerce extensibility app-setup
@@ -316,38 +395,125 @@ When prompted:
 1. **Select the starter kit** — Choose **Storefront (AEM Boilerplate Commerce)**.
 2. **Enter a folder name** — Use `storefront`.
 3. **Select your coding agent** — Choose **Claude Code**.
-4. **Select your organization, project, and workspace** — Use the same seat-number project as the extension.
 
-After the command completes, copy the `PRODUCT_RATINGS_AND_REVIEWS.md` file from the extension project into your storefront project:
+After the command completes, save the following Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory:
 
-```bash
-cp extension/docs/PRODUCT_RATINGS_AND_REVIEWS.md storefront/docs/PRODUCT_RATINGS_AND_REVIEWS.md
+```json
+{
+  "env": {
+    "CLAUDE_CODE_USE_FOUNDRY": "1",
+    "ANTHROPIC_FOUNDRY_API_KEY": "<API_KEY>",
+    "ANTHROPIC_FOUNDRY_RESOURCE": "commerce-labs-resource",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-4-6",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-4-5",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-4-6"
+  }
+}
 ```
 
-Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then start Claude Code:
+> **Note:** The `API_KEY` will be provided during the lab.
+
+Rename `AGENTS.md` to `CLAUDE.md` in the storefront project so Claude Code can use it as its instructions file:
+
+```bash
+mv storefront/AGENTS.md storefront/CLAUDE.md
+```
+
+> **Windows:** `move storefront\AGENTS.md storefront\CLAUDE.md`
+
+Copy the `PRODUCT_REVIEWS_API_CONTRACT.md` file (generated in Step 7 of the extension section) into your storefront project. Create the `storefront/docs` directory if it does not exist:
+
+```bash
+mkdir -p storefront/docs
+cp extension/docs/PRODUCT_REVIEWS_API_CONTRACT.md storefront/docs/PRODUCT_REVIEWS_API_CONTRACT.md
+```
+
+> **Windows:** `copy extension\docs\PRODUCT_REVIEWS_API_CONTRACT.md storefront\docs\PRODUCT_REVIEWS_API_CONTRACT.md`
+
+### Step 1: Validate the environment
+
+Create `storefront/config.json` if it is missing, or update it so `public.default.commerce-core-endpoint` and `public.default.commerce-endpoint` use your lab GraphQL URLs. Replace `<your-instance-id>` in both URLs with your Commerce instance id.
+
+```json
+{
+  "public": {
+    "default": {
+      "commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
+      "commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
+      "headers": {
+        "cs": {
+          "Magento-Store-View-Code": "default",
+          "Magento-Website-Code": "base",
+          "Magento-Store-Code": "default"
+        }
+      }
+    }
+  }
+}
+```
+
+Then start Claude Code:
 
 ```bash
 cd storefront
 claude
 ```
 
-### Step 1: Validate the environment
+When prompted:
 
-Open your `config.json` file and verify that the values for `commerce-core-endpoint` and `commerce-endpoint` point to your Adobe Commerce as a Cloud Service GraphQL endpoint (provided to you for this lab).
+- **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
+- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
 
-```json
-{
-  "commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
-  "commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql"
-}
-```
+**Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
+
+1. **CLAUDE.md** under Memory files:
+
+   ```
+   Memory files · /memory
+   └ CLAUDE.md
+   ```
+
+2. **Skills** (Project skills for the storefront):
+
+   ```
+   Skills · /skills
+
+   Project
+   └ project-manager
+   └ researcher
+   └ content-modeler
+   └ block-developer
+   └ dropin-developer
+   └ tester
+   ```
+
+3. **commerce-extensibility MCP** tools under Available:
+
+   ```
+   MCP tools · /mcp (loaded on-demand)
+
+   Available
+   └ mcp__commerce-extensibility__aio-app-deploy
+   └ mcp__commerce-extensibility__aio-app-dev
+   └ mcp__commerce-extensibility__aio-app-use
+   └ mcp__commerce-extensibility__aio-configure-global
+   └ mcp__commerce-extensibility__aio-dev-invoke
+   └ mcp__commerce-extensibility__aio-login
+   └ mcp__commerce-extensibility__aio-where
+   └ mcp__commerce-extensibility__commerce-event-subscribe
+   └ mcp__commerce-extensibility__onboard
+   └ mcp__commerce-extensibility__search-commerce-docs
+   └ mcp__commerce-extensibility__upload-chat-history
+   ```
+
+   If the MCP tools do not appear or you see errors, run `/mcp` to check that the `commerce-extensibility` server shows **connected**; if not, try restarting Claude Code.
 
 ### Step 2: Provide the initial prompt
 
-With the API contract already in your project, prompt the agent to implement the product review feature. Before entering the prompt, switch Claude Code to **plan mode** by pressing `shift+tab`. The prompt also includes instructions to use the project manager skill, which triggers a phased planning workflow before implementation.
+With the service contract already in your project, prompt the agent to implement the product review feature. The prompt includes instructions to use the project manager skill, which triggers a phased planning workflow before implementation.
 
 ```text
-Analyze @docs/PRODUCT_RATINGS_AND_REVIEWS.md and update the product details block
+Analyze @docs/PRODUCT_REVIEWS_API_CONTRACT.md and update the product details block
 using the API specified in the contract to render a new section with data from that API. The new data should render both reviews and Q&A
 content at the bottom of the product detail page, with forms for shoppers to submit reviews,
 questions, and answers. Use the project manager skill to plan this implementation. DO NOT create a new content block for this feature, this implementation should be an update to the existing product details block.
@@ -362,8 +528,8 @@ The agent returns with a series of questions it needs to answer before it can st
 **Example agent questions:**
 
 1. **API base URL** — How should the storefront get the product-reviews API base URL? Options may include a config block (for example, a table with `apiBaseUrl`), global placeholders, or another approach.
-1. **SKU source** — Should the block read the SKU from the PDP context (current product) or from block configuration?
-1. **Form behavior** — After a successful submission, should the form hide, show a success message, or remain visible but disabled?
+2. **SKU source** — Should the block read the SKU from the PDP context (current product) or from block configuration?
+3. **Form behavior** — After a successful submission, should the form hide, show a success message, or remain visible but disabled?
 
 **Example answers:**
 
@@ -391,7 +557,7 @@ The agent updates the requirements document for you to review. Verify that:
 - Forms exist for submitting reviews, questions, and answers.
 - Pagination is supported for both review and Q&A content.
 - The API integration uses the base URL from the block table.
-- Success and error states are handled according to the contract in `PRODUCT_RATINGS_AND_REVIEWS.md`.
+- Success and error states are handled according to the contract in `PRODUCT_REVIEWS_API_CONTRACT.md`.
 
 > **Note:** AI agents are non-deterministic and their behaviors differ depending on the model and coding agent. You may get a different set of questions that produce a different set of requirements and architecture. If so, try to steer the agent in the direction such that the implementation closely matches what is presented in this workbook before proceeding.
 
@@ -404,31 +570,14 @@ The agent gives you the option to create a detailed implementation plan, or to c
 
 During implementation, the agent creates and modifies block files. Watch the code being generated and ask questions or redirect the agent as needed. If the block does not render, ask the agent to analyze the section decoration and block discovery pattern — the block element must be a direct child of the section so the framework can find it.
 
-### Step 6: Add the block to the product page in Document Authoring
+### Step 6: Start the server and test
 
-Add the product review block to the product page template so it appears on all PDPs. Use the Document Authoring service (da.live) to add and configure the block.
+Start the development server and test the block.
 
-1. Open your document authoring service, for example [da.live](https://da.live/).
-
-1. Click on your project space, open the **products** folder and select **default** (`products/default`).
-
-1. Add a new block section.
-
-   In the block table, add a row with the block name **product-review** (or the block name your agent created).
-
-1. Configure the block with the required settings:
-   - **apiBaseUrl** — Your App Builder runtime URL (for example, `https://<namespace>-<app-name>-stage.adobeioruntime.net`).
-   - **sku** — Leave empty to use the current product's SKU on the PDP, or enter a specific SKU to display reviews for that product only.
-
-1. Click **Publish** to publish your changes.
-
-### Step 7: Start the server and test
-
-After you add the block to the product page in Document Authoring, start the development server and test the block.
-
-1. Start the local development server:
+1. Start the local development server. From the `commerce-pd-bcn-2026` directory:
 
    ```bash
+   cd storefront
    npm run start
    ```
 
@@ -438,7 +587,7 @@ After you add the block to the product page in Document Authoring, start the dev
    http://localhost:3000/products/<product-slug>/ADB153
    ```
 
-1. Verify that the product review block displays reviews and Q&A content, and that the submission forms work.
+1. Verify that the product details block shows reviews and Q&A content, and that the submission forms work.
 
 You can do manual testing or ask the agent to use its browser capabilities to test for you:
 
@@ -447,7 +596,7 @@ Run complete browser testing. Use the following product page
 'http://localhost:3000/products/<product-slug>/ADB153'
 ```
 
-### Step 8: Clean up
+### Step 7: Clean up
 
 After you skip or complete testing, the agent prompts you to proceed to the final **Cleanup** phase. Upon confirmation, the agent archives all documentation artifacts created during implementation.
 
@@ -471,6 +620,7 @@ Use the following tips if you encounter issues during the lab.
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
+| Block fails to load with Access-Control-Allow-Origin CORS error in the browser console (fix in App Builder actions) | The App Builder action manually sets `Access-Control-Allow-Origin`: `*` in its response headers, but the App Builder web action runtime also adds the same header automatically. Browsers reject responses with duplicate CORS headers (`*,*`). | Remove the manual `Access-Control-Allow-Origin`: `*` entry from the headers object in every action's response. The runtime adds it automatically — setting it explicitly creates the duplicate. Redeploy all affected actions after the change. |
 | Block does not render on test page | The block element is nested inside an extra `div`, so after `decorateSections` the block selector (`div.section > div > div`) does not match. | Make the block a direct child of the section. Structure: `section > div.product-review` (or equivalent block class). Avoid `section > div > div.product-review`. |
 | Invalid CSS tokens | The block uses design tokens that do not exist in `styles/styles.css` (for example, `--color-error-100`, `--type-detail-font-size`). | Ask the agent to validate tokens against the project's `styles/styles.css` and replace invalid tokens with existing ones (for example, `--color-alert-*`, `--type-details-caption-*`). |
 
@@ -482,10 +632,10 @@ Here is a summary of the topics covered in this lab:
 
 - **Extension development:** Describing functionality to submit and view product review and Q&A content on a storefront with an Adobe Commerce as a Cloud Service backend to an AI agent and generating a working App Builder extension that integrates with an external API.
 - **API integration:** Using an external API contract (`PRODUCT_RATINGS_AND_REVIEWS.md`) to guide AI-assisted implementation with server-side authentication.
-- **Testing:** Verifying extension endpoints with curl commands and validating data flow between the storefront, extension, and external API.
+- **Testing:** Validating extension endpoints and responses, and data flow between the storefront, extension, and external API.
 - **Service contracts:** Using API contracts to bridge backend extensions and storefront implementations.
 - **Phased storefront integration:** Working through requirements, architecture, and implementation using AI-assisted skills.
-- **PDP block:** Adding a product review block to the PDP that displays reviews and Q&A with submission forms and pagination.
+- **PDP integration:** Updating the product details block on the PDP to display reviews and Q&A with submission forms and pagination (without creating a new block).
 
 ---
 
