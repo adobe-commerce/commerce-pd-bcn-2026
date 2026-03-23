@@ -232,8 +232,6 @@ When prompted:
 
 ### Step 1: Provide the initial prompt
 
-Verify that the MCP tools are available by running `/mcp` in Claude Code. Check that the `commerce-extensibility` server is listed and shows a `connected` status. If you see errors, try restarting Claude Code.
-
 Give the agent the API contract for context and prompt it to begin. Telling the agent to stop and ask questions helps you steer the implementation early.
 
 Enter the following prompt in Claude Code:
