@@ -325,55 +325,15 @@ Validate the event subscription. Navigate to your Commerce instance and open **S
 
 ### Step 6: Test the extension
 
-Ask the agent to provide testing steps. Since this is an API service, you can request command-line instructions:
+Ask the agent to test the deployed endpoints directly. The agent can discover the action URLs and run the appropriate curl commands:
 
 ```text
-Give me step by step instructions to test the API service from the command line.
+Test the stock notification endpoints we just deployed. Check status, subscribe,
+and unsubscribe using SKU ADB153 and email test@example.com. Run the curl
+commands yourself and verify the responses.
 ```
 
-Follow the steps the agent provides. The following examples show typical test commands.
-
-**Check subscription status:**
-
-```bash
-API_URL="https://<your-runtime-url>/api/v1/web/notify-out-of-stock/api"
-
-curl "$API_URL/stock-notifications/ADB153?email=test@example.com"
-```
-
-The response looks similar to:
-
-```json
-{
-  "success": true,
-  "result": {
-    "sku": "ADB153",
-    "email": "test@example.com",
-    "subscribed": false
-  }
-}
-```
-
-**Subscribe to a SKU:**
-
-```bash
-curl -X POST "$API_URL/stock-notifications/ADB153" \
-  -H "Content-Type: application/json" \
-  -d '{"email": "test@example.com", "subscribed": true}'
-```
-
-The response looks similar to:
-
-```json
-{
-  "success": true,
-  "result": {
-    "sku": "ADB153",
-    "email": "test@example.com",
-    "subscribed": true
-  }
-}
-```
+> **Note:** The agent discovers the deployed action URLs, generates the correct curl commands, executes them, and validates the responses. If it encounters errors, it will diagnose and fix them — for example, correcting action parameters, adjusting auth settings, or redeploying.
 
 **Test the back-in-stock flow:**
 
@@ -560,16 +520,13 @@ The agent returns with a series of questions it needs to answer before it can st
 **Example answers:**
 
 ```text
-1. Global placeholder with baseurl value of
-   `https://<your-runtime-url>/api/v1/web/notify-out-of-stock/api`
+1. Global placeholder with baseurl value from the deployment output
 2. Use placeholders with static English fallback
 3. B
 4. Use selected variant's inStock value
 ```
 
-> **Note:** Replace `<your-runtime-url>` with the actual Adobe I/O Runtime URL from your App Builder deployment.
->
-> Your agent may ask different questions. Use these answers as guidance:
+> **Note:** Use the runtime URL shown in the deployment output (from `aio app deploy`). The agent may ask different questions. Use these answers as guidance:
 >
 > - Use a global placeholder for the API base URL so that it can be changed without code modifications.
 > - Use placeholders for user-facing copy with static English as the fallback.

@@ -324,43 +324,17 @@ aio app deploy
 
 ### Step 6: Test the extension
 
-Ask the agent to validate the extension by testing the deployed endpoints with curl. The agent can use your App Builder runtime URL and the fact that the external API has sample data for SKU `ADB153` (and `ADB152` for empty-state testing) to run the appropriate requests and confirm the extension behaves as expected.
-
-Example prompt:
+Ask the agent to test the deployed endpoints directly. The agent can discover the action URLs and run the appropriate curl commands:
 
 ```text
-Validate the product-reviews extension we just deployed by calling all the endpoints with curl.
-Use the runtime URL for this app. Test all endpoints (e.g. for SKU ADB153) and confirm the responses look correct.
+Test the product reviews endpoints we just deployed. Try submitting a review,
+posting a question and answer, and fetching reviews and Q&A for SKU ADB153.
+Run the curl commands yourself and verify the responses.
 ```
 
-> **Note:** If the agent detects a problem when calling the API, it may try to fix it automatically. When that happens, ensure the changed code is redeployed (for example by asking the agent to deploy again) before re-running the tests.
-
-**Optional manual tests:** The curl commands below assume your shell has `API_URL` set to your deployed extension’s base URL (use the runtime URL from deployment output).
-
-**Submit a question:**
-
-```bash
-curl -s -X POST "$API_URL/qa-post" \
-  -H "Content-Type: application/json" \
-  -d '{"sku":"ADB153","type":"question","content":"Is this dishwasher safe?","user":"test@example.com"}'
-```
-
-**Submit an answer** (use the `id` from the question response as `questionId`):
-
-```bash
-curl -s -X POST "$API_URL/qa-post" \
-  -H "Content-Type: application/json" \
-  -d '{"sku":"ADB153","type":"answer","questionId":"<QUESTION-UUID>","content":"Yes, it is.","user":"support@example.com"}'
-```
-
-**Verify data with GET requests:**
-
-```bash
-curl -s "$API_URL/reviews-get?sku=ADB153"
-curl -s "$API_URL/qa-get?sku=ADB153"
-```
-
-> **Tip:** Use SKU `ADB153` for a product that has both review and Q&A content, and `ADB152` for a product with no reviews. This data configuration enables testing both populated and empty states in the storefront.
+> **Note:** The agent discovers the deployed action URLs, generates the correct curl commands, executes them, and validates the responses. If it encounters errors, it will diagnose and fix them — for example, correcting action parameters, adjusting auth settings, or redeploying.
+>
+> Use SKU `ADB153` for a product that has both review and Q&A content, and `ADB152` for a product with no reviews. This data configuration enables testing both populated and empty states in the storefront.
 
 ### Step 7: Create the service contract
 
