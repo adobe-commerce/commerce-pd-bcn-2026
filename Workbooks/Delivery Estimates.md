@@ -280,6 +280,8 @@ Clarifications:
        benefits of wrapping this call with a runtime action?
    (B) Let's use the shipping-methods webhook
 3. Store configuration (API URL, API key, origin address) in `.env`
+4. Static origin address from `.env` (single warehouse)
+5. No server-side caching for now — keep it simple
 ```
 
 > **Tip:** Asking the agent whether the storefront should call the third-party API directly or go through a runtime action triggers a useful architectural discussion. The agent explains the benefits of the BFF (Backend-for-Frontend) pattern: the API key stays server-side, CORS is handled, caching is centralized, and you get vendor abstraction.
