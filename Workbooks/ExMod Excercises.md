@@ -1,6 +1,9 @@
-# Experience Modernizer Exercises
+# Experience Modernization Agent Exercises
 
-This handout walks you through setup and exercises for the Experience Modernizer (ExMod) application. Follow the steps in order; later exercises build on earlier ones.
+This handout walks you through setup and exercises for the Experience Modernization (ExMod) Agent. Follow the steps in order; later exercises build on earlier ones.
+
+For more information about the Experience Modernization Agent see:
+- https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/ai-in-aem/agents/brand-experience/modernization/overview
 
 ## What you need
 
@@ -25,27 +28,69 @@ Complete these steps once so your environment is ready for the exercises.
    - https://github.com/apps/aem-code-connector
    - https://github.com/apps/aem-code-sync
 
+### Update project package.json file
+
+1. Clone your project repository locally.
+
+1. Update the repository references in your `package.json` file to match the actual repo instead of the boilerplate.
+
+1. Push this change upstream.
+
+### Connect your repository to ExMod
+
 1. Open the Experience Modernizer (ExMod) application: https://aemcoder.adobe.io/
 
 1. Connect your storefront project to the ExMod application.
 
-## Simple exercise
+## Simple exercises
 
 This exercise introduces the ExMod UI and the content migration flow.
+
+### Update the homepage hero image from another website
+
+**Prompt:**
+
+```
+Replace the hero image of the index page for the one in: https://www.adobestore.com/
+```
+
+### Change the style of the website
+
+**Prompt:**
+
+```
+Update the design of the website to use Adobe's Spectrum design with a purple pastel color theme
+```
+
+### Migrate the style of the website
+
+**Prompt:**
+
+```
+Update the style of the website to match https://wknd.site/us/en.html
+```
 
 ### Migrate homepage content and style
 
 Ask the agent to migrate the homepage content and style from a sample website.
 
+Recommended sites:
+- https://venia.magento.com/
+- https://wknd.site/us/en.html
+
+> **Warning:** This excercise will take upwards of 30-45 minutes! Consider one of the other excercises first if you are not ready to commit to this.
+
 **Prompt:**
 
 ```
-Migrate the homepage content from the following site: https://www.crosleyradio.com/
+Migrate the homepage content from the following site: https://venia.magento.com/
 
 Migrate the style to match the look of the homepage and the overall site.
 ```
 
-After the agent completes its tasks, the contents of your index file should closely resemble the source website's homepage.
+> **Note:** If the agent stops "thinking..." it may be waiting for your input. If you have no response, simple tell it to "continue its tasks" so that it can move on to the next step in migration.
+
+After the agent completes its tasks, the contents of the homepage file should closely resemble the source website's homepage.
 
 > **Note:** All changes made by the agent in ExMod are local. They do not modify the source GitHub repository or document authoring space until you push or upload them.
 
@@ -85,11 +130,13 @@ The following exercises use the planning workflow and Commerce storefront skills
 
 1. Create a new branch named `skills` (optional).
 
-1. Install the Commerce storefront skills (select Claude as the agent).
+1. Install the [Commerce storefront skills](https://experienceleague.adobe.com/developer/commerce/storefront/boilerplate/ai-agent-skills/) (select Claude as the agent).
 
 1. Push the branch to the remote.
 
 1. Switch to your `skills` branch in ExMod so the agent can use the Commerce skills.
+
+> **Note:** If you have issues switching branches, reset your workspace and re-connect your GitHub repository with the target branch.
 
 ### Create social media share buttons
 
