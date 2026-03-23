@@ -1,0 +1,62 @@
+application:
+  hooks:
+    pre-app-build: ./hooks/pre-app-build.js
+  actions: actions
+  runtimeManifest:
+    packages:
+      # Do not change the action `commerce-checkout-starter-kit/info` as it is used by tracking purposes
+      commerce-checkout-starter-kit:
+        license: Apache-2.0
+        actions:
+          info:
+            function: actions/commerce-checkout-starter-kit-info/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            annotations:
+              require-adobe-auth: true
+              final: true
+          # https://developer.adobe.com/commerce/extensibility/starter-kit/checkout/shipping-use-cases/
+          shipping-methods:
+            function: actions/shipping-methods/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+              COMMERCE_WEBHOOKS_PUBLIC_KEY: $COMMERCE_WEBHOOKS_PUBLIC_KEY
+              ENABLE_TELEMETRY: true
+              SHIPPING_ESTIMATES_API_KEY: $SHIPPING_ESTIMATES_API_KEY
+              SHIPPING_ORIGIN_COUNTRY_CODE: $SHIPPING_ORIGIN_COUNTRY_CODE
+              SHIPPING_ORIGIN_POSTAL_CODE: $SHIPPING_ORIGIN_POSTAL_CODE
+              SHIPPING_ORIGIN_CITY: $SHIPPING_ORIGIN_CITY
+              SHIPPING_CARRIERS_CONFIG: $SHIPPING_CARRIERS_CONFIG
+            annotations:
+              require-adobe-auth: false
+              raw-http: true
+              final: true
+          get-delivery-estimates:
+            function: actions/get-delivery-estimates/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+              SHIPPING_ESTIMATES_API_KEY: $SHIPPING_ESTIMATES_API_KEY
+              SHIPPING_ORIGIN_COUNTRY_CODE: $SHIPPING_ORIGIN_COUNTRY_CODE
+              SHIPPING_ORIGIN_POSTAL_CODE: $SHIPPING_ORIGIN_POSTAL_CODE
+              SHIPPING_ORIGIN_CITY: $SHIPPING_ORIGIN_CITY
+              DEFAULT_DESTINATION_COUNTRY_CODE: $DEFAULT_DESTINATION_COUNTRY_CODE
+              DEFAULT_DESTINATION_POSTAL_CODE: $DEFAULT_DESTINATION_POSTAL_CODE
+              DEFAULT_DESTINATION_CITY: $DEFAULT_DESTINATION_CITY
+              SHIPPING_CARRIERS_CONFIG: $SHIPPING_CARRIERS_CONFIG
+              ENABLE_TELEMETRY: true
+            annotations:
+              require-adobe-auth: false
+              final: true
+
+extensions:
+  commerce/backend-ui/1:
+    $include: commerce-backend-ui-1/ext.config.yaml
+
+productDependencies:
+  - code: COMMC
+    minVersion: 2.4.5
+    maxVersion: 2.4.9

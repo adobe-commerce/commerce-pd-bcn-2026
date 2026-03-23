@@ -285,7 +285,7 @@ The agent gives you the option to create a detailed implementation plan or to co
 - If you want a reviewable plan that you can execute in phases with more control, select the first option.
 - If you want the agent to do the full implementation with minimal intervention, select the second option.
 
-### Step 5: Deploy the extension
+### Step 5: Clean up and deploy
 
 Once the agent completes the implementation, you can deploy straight away. If the agent does not suggest next steps, ask it what you should do next (for example: *What are the next steps to deploy and test this extension?*).
 
@@ -432,25 +432,20 @@ cp extension/docs/PRODUCT_REVIEWS_API_CONTRACT.md storefront/docs/PRODUCT_REVIEW
 
 ### Step 1: Validate the environment
 
-Create `storefront/config.json` if it is missing, or update it so `public.default.commerce-core-endpoint` and `public.default.commerce-endpoint` use your lab GraphQL URLs. Replace `<your-instance-id>` in both URLs with your Commerce instance id.
+First copy `demo-config.json` to `config.json`:
+
+```bash
+cp demo-config.json config.json
+```
+
+Open `config.json` and replace the values of `commerce-core-endpoint` and `commerce-endpoint` (under `public.default`) with your Adobe Commerce as a Cloud Service GraphQL endpoint. Replace `<your-instance-id>` with your Commerce instance id:
 
 ```json
-{
-  "public": {
-    "default": {
-      "commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
-      "commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
-      "headers": {
-        "cs": {
-          "Magento-Store-View-Code": "default",
-          "Magento-Website-Code": "base",
-          "Magento-Store-Code": "default"
-        }
-      }
-    }
-  }
-}
+"commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
+"commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
 ```
+
+Leave the rest of the file (headers, analytics, plugins) unchanged.
 
 Then start Claude Code:
 
