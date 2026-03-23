@@ -1,0 +1,73 @@
+check-status:
+  function: check-status/index.js
+  web: "yes"
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    STOCK_NOTIFICATIONS_API_BASE_URL: $STOCK_NOTIFICATIONS_API_BASE_URL
+    STOCK_NOTIFICATIONS_API_KEY: $STOCK_NOTIFICATIONS_API_KEY
+  annotations:
+    require-adobe-auth: false
+    final: true
+
+subscribe:
+  function: subscribe/index.js
+  web: "yes"
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    STOCK_NOTIFICATIONS_API_BASE_URL: $STOCK_NOTIFICATIONS_API_BASE_URL
+    STOCK_NOTIFICATIONS_API_KEY: $STOCK_NOTIFICATIONS_API_KEY
+    STATE_REGION: amer
+  annotations:
+    require-adobe-auth: false
+    final: true
+
+unsubscribe:
+  function: unsubscribe/index.js
+  web: "yes"
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    STOCK_NOTIFICATIONS_API_BASE_URL: $STOCK_NOTIFICATIONS_API_BASE_URL
+    STOCK_NOTIFICATIONS_API_KEY: $STOCK_NOTIFICATIONS_API_KEY
+  annotations:
+    require-adobe-auth: false
+    final: true
+
+back-in-stock:
+  function: back-in-stock/index.js
+  web: "no"
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    STOCK_NOTIFICATIONS_API_BASE_URL: $STOCK_NOTIFICATIONS_API_BASE_URL
+    STOCK_NOTIFICATIONS_API_KEY: $STOCK_NOTIFICATIONS_API_KEY
+    COMMERCE_BASE_URL: $COMMERCE_BASE_URL
+    OAUTH_CLIENT_ID: $OAUTH_CLIENT_ID
+    OAUTH_CLIENT_SECRET: $OAUTH_CLIENT_SECRET
+    OAUTH_SCOPES: $OAUTH_SCOPES
+    STATE_REGION: amer
+  annotations:
+    require-adobe-auth: true
+    final: true
+
+scheduler:
+  function: scheduler/index.js
+  web: "no"
+  runtime: nodejs:22
+  inputs:
+    LOG_LEVEL: debug
+    STOCK_NOTIFICATIONS_API_BASE_URL: $STOCK_NOTIFICATIONS_API_BASE_URL
+    STOCK_NOTIFICATIONS_API_KEY: $STOCK_NOTIFICATIONS_API_KEY
+    COMMERCE_BASE_URL: $COMMERCE_BASE_URL
+    OAUTH_CLIENT_ID: $OAUTH_CLIENT_ID
+    OAUTH_CLIENT_SECRET: $OAUTH_CLIENT_SECRET
+    OAUTH_SCOPES: $OAUTH_SCOPES
+    STATE_REGION: amer
+  annotations:
+    require-adobe-auth: true
+    final: true
+  limits:
+    timeout: 60000
+    memory: 256

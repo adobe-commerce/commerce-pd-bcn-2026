@@ -1,0 +1,31 @@
+application:
+#  hooks:
+#    post-app-deploy: ./hooks/post-app-deploy.js
+  runtimeManifest:
+    packages:
+      stock-commerce:
+        license: Apache-2.0
+        actions:
+          $include: ./actions/stock/commerce/actions.config.yaml
+      stock-backoffice:
+        license: Apache-2.0
+        actions:
+          $include: ./actions/stock/external/actions.config.yaml
+      stock-notifications:
+        license: Apache-2.0
+        actions:
+          $include: ./actions/stock-notifications/actions.config.yaml
+        triggers:
+          stock-notifications-cron:
+            feed: /whisk.system/alarms/alarm
+            inputs:
+              cron: "*/15 * * * *"
+              maxTriggers: -1
+        rules:
+          stock-notifications-cron-rule:
+            trigger: stock-notifications-cron
+            action: stock-notifications/scheduler
+productDependencies:
+  - code: COMMC
+    minVersion: 2.4.4
+    maxVersion: 2.4.9
