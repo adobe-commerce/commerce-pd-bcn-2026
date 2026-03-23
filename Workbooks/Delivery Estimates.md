@@ -349,16 +349,15 @@ After deploying, configure the shipping webhook with the following settings:
 
 ### Step 7: Test the extension
 
-Test the delivery estimates BFF action directly:
+Ask the agent to test the deployed endpoints directly. The agent can discover the action URL and run the appropriate curl command:
 
-```bash
-curl -s -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"destination": {"country_code": "US", "postal_code": "10001", "city": "New York"}}' \
-  "https://<your-runtime-url>/api/v1/web/commerce-checkout-starter-kit/delivery-estimates" | jq .
+```text
+Test the delivery estimates endpoint we just deployed. Send a request with a
+US destination (postal code 10001, New York) and verify the response includes
+estimates with delivery dates and transit days. Run the curl command yourself.
 ```
 
-The response should include an `estimates` array and a `best_estimation` object with delivery dates, transit days, and cutoff times.
+> **Note:** The agent discovers the deployed action URL, generates the correct curl command, executes it, and validates the response. If it encounters errors, it will diagnose and fix them — for example, correcting action parameters, adjusting auth settings, or redeploying.
 
 ### Step 8: Create the service contract
 
