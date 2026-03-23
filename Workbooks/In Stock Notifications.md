@@ -383,16 +383,16 @@ The response looks similar to:
 
 After the back-in-stock event processes, checking the subscription status for that SKU should confirm that subscribers were notified through the external service.
 
-### Create the service contract
+### Step 7: Create the service contract
 
 Now that the extension is deployed and tested, ask the agent to create a service contract for the storefront work:
 
 ```text
 Create an API service contract for the in-stock notification proxy and its
-endpoints. Ensure that the service contract is clear and detailed enough for
-a frontend developer to implement the storefront UI integration without
-needing to ask additional questions about the API. Name this file
-OUT_OF_STOCK_NOTIFICATION_CONTRACT.md
+endpoints. Place it in the docs/ folder. Ensure that the service contract is
+clear and detailed enough for a frontend developer to implement the storefront
+UI integration without needing to ask additional questions about the API. Name
+this file OUT_OF_STOCK_NOTIFICATION_CONTRACT.md
 ```
 
 Copy this file into your storefront project so the storefront agent can reference it.
