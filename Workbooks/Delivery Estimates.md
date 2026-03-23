@@ -209,7 +209,6 @@ When prompted:
    └ architect
    └ technical-writer
    └ developer
-   └ tutor
    └ tester
   ```
 3. **commerce-extensibility MCP** tools under Available:
