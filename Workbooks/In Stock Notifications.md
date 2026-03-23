@@ -446,14 +446,20 @@ claude
 
 ### Step 1: Validate the environment
 
-Open your `config.json` file and verify that the values for `commerce-core-endpoint` and `commerce-endpoint` point to your Adobe Commerce as a Cloud Service GraphQL endpoint (provided to you for this lab).
+First copy `demo-config.json` to `config.json`:
+
+```bash
+cp demo-config.json config.json
+```
+
+Open `config.json` and replace the values of `commerce-core-endpoint` and `commerce-endpoint` (under `public.default`) with your Adobe Commerce as a Cloud Service GraphQL endpoint. Replace `<your-instance-id>` with your Commerce instance id:
 
 ```json
-{
-  "commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
-  "commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql"
-}
+"commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
+"commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
 ```
+
+Leave the rest of the file (headers, analytics, plugins) unchanged.
 
 ### Step 2: Provide the initial prompt
 
