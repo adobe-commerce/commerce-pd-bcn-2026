@@ -1,6 +1,16 @@
 {
   "name": "commerce-delivery-estimates",
-  "version": "0.0.1",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "description": "Adobe App Builder extension that provides delivery date estimates for Adobe Commerce storefronts via a BFF action and a shipping-methods webhook.",
+  "keywords": [
+    "aio",
+    "adobe-io",
+    "delivery-estimates",
+    "shipping",
+    "app-builder"
+  ],
+  "author": "Adobe Inc.",
   "type": "module",
   "private": true,
   "dependencies": {
