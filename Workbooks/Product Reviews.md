@@ -335,17 +335,7 @@ Use the runtime URL for this app. Test all endpoints (e.g. for SKU ADB153) and c
 
 > **Note:** If the agent detects a problem when calling the API, it may try to fix it automatically. When that happens, ensure the changed code is redeployed (for example by asking the agent to deploy again) before re-running the tests.
 
-### Step 7: Create a storefront integration guide
-
-Ask the agent to produce a storefront integration guide for the Edge Delivery Services (EDS) team. The guide documents how to call your deployed extension from the storefront so that another agent (or developer) can implement the storefront without needing access to this extension project. The agent can write it to a file such as `docs/STOREFRONT_INTEGRATION_GUIDE.md`.
-
-Example prompt:
-
-```text
-Produce a storefront integration guide for the EDS/Edge Delivery team. Document the extension endpoints, how to call them, and any configuration or sample payloads needed so the storefront can be built using this guide (e.g. by another agent). Save the guide to docs/STOREFRONT_INTEGRATION_GUIDE.md.
-```
-
-**Optional manual tests:** The curl commands below assume your shell has `API_URL` set to your deployed extension’s base URL (use the runtime URL from deployment output, or the base URL documented in `STOREFRONT_INTEGRATION_GUIDE.md`).
+**Optional manual tests:** The curl commands below assume your shell has `API_URL` set to your deployed extension’s base URL (use the runtime URL from deployment output).
 
 **Submit a question:**
 
@@ -372,9 +362,9 @@ curl -s "$API_URL/qa-get?sku=ADB153"
 
 > **Tip:** Use SKU `ADB153` for a product that has both review and Q&A content, and `ADB152` for a product with no reviews. This data configuration enables testing both populated and empty states in the storefront.
 
-### Create the service contract
+### Step 7: Create the service contract
 
-Now that the extension is deployed and tested, ask the agent to create a service contract for the storefront work:
+Now that the extension is deployed and tested, ask the agent to create a single service contract for the storefront work:
 
 ```text
 Create an API service contract for the product reviews and Q&A proxy endpoints.
@@ -431,16 +421,10 @@ mv storefront/AGENTS.md storefront/CLAUDE.md
 
 > **Windows:** `move storefront\AGENTS.md storefront\CLAUDE.md`
 
-Copy the `STOREFRONT_INTEGRATION_GUIDE.md` file from the extension project into your storefront project (this guide was produced in Step 7 of the extension section). Create the `storefront/docs` directory if it does not exist:
+Copy the `PRODUCT_REVIEWS_API_CONTRACT.md` file (generated in Step 7 of the extension section) into your storefront project. Create the `storefront/docs` directory if it does not exist:
 
 ```bash
 mkdir -p storefront/docs
-cp extension/docs/STOREFRONT_INTEGRATION_GUIDE.md storefront/docs/STOREFRONT_INTEGRATION_GUIDE.md
-```
-
-Copy the `PRODUCT_REVIEWS_API_CONTRACT.md` file (generated in the extension section) into your storefront project:
-
-```bash
 cp extension/docs/PRODUCT_REVIEWS_API_CONTRACT.md storefront/docs/PRODUCT_REVIEWS_API_CONTRACT.md
 ```
 
