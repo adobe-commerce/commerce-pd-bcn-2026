@@ -298,21 +298,26 @@ The agent gives you the option to create a detailed implementation plan or to co
 - If you want a reviewable plan that you can execute in phases with more control, select the first option.
 - If you want the agent to do the full implementation with minimal intervention, select the second option.
 
-### Step 5: Deploy, onboard, and subscribe to events
+### Step 5: Clean up, deploy, onboard, and subscribe to events
 
-After the agent completes the implementation, deploy the extension and configure event handling:
+Once the agent completes the implementation, it is advisable to remove any scaffolding code from the Integration Starter Kit that is not required by the requirements we are building. You can ask the agent to do that with a prompt like:
+
+```text
+Remove any code from the Integration Starter Kit that is scaffolding or sample code
+and not needed for the in-stock notification requirements we implemented.
+Keep only what the REQUIREMENTS and our implementation need.
+```
+
+Once the cleanup is done (or if you skip it), deploy the extension and configure event handling:
 
 ```bash
-# 1. Sync OAuth credentials from workspace
-npm run sync-oauth-credentials
-
-# 2. Deploy the extension
+# 1. Deploy the extension
 aio app deploy
 
-# 3. Register the event provider with Commerce
+# 2. Register the event provider with Commerce
 npm run onboard
 
-# 4. Subscribe to Commerce events
+# 3. Subscribe to Commerce events
 npm run commerce-event-subscribe
 ```
 
@@ -647,7 +652,7 @@ Use the following tips if you encounter issues during the lab.
 | Proxy returns 401 from the external API | The `Authorization` header is missing from requests the extension sends to the external API. | Verify that the Bearer token from `STOCK_NOTIFICATIONS.md` is stored in your `.env` file and passed as an action parameter. Check that the proxy action includes the `Authorization` header when calling the external API. |
 | Proxy returns 403 from the external API | The API key is incorrect. | Verify the API key in your `.env` file matches the value in `STOCK_NOTIFICATIONS.md`. |
 | Proxy returns 400 from the external API | Invalid request parameters or missing required fields. | Refer to `STOCK_NOTIFICATIONS.md` for the correct request format and required fields for each endpoint. The proxy must forward `email` and `subscribed` fields in the request body. |
-| Deployment command fails | OAuth credentials not synced before deploy. | Run `npm run sync-oauth-credentials` before `aio app deploy`. The `.env` file and workspace connection are handled by `app-setup`, but OAuth sync must be run separately. |
+| Deployment command fails | The `.env` file is missing or incomplete. | Re-run `aio commerce extensibility app-setup` if the file is missing. Verify that all required variables (OAuth credentials, Commerce URLs, Stock Notifications API key) are populated. |
 | Back-in-stock events do not trigger | Event onboarding or subscription was not completed. | Verify that you ran `npm run onboard` and `npm run commerce-event-subscribe`. Check that `workspace.json` is in the correct location and that the Commerce Events module is enabled. |
 | Stock status payload uses unexpected types | Commerce may send `is_in_stock` as a string (`"1"`) instead of a boolean (`true`). | Ask the agent to check the consumer code for strict type comparisons and update it to handle both formats. |
 
