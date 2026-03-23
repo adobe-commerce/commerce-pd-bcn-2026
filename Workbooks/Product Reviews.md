@@ -432,25 +432,20 @@ cp extension/docs/PRODUCT_REVIEWS_API_CONTRACT.md storefront/docs/PRODUCT_REVIEW
 
 ### Step 1: Validate the environment
 
-Create `storefront/config.json` if it is missing, or update it so `public.default.commerce-core-endpoint` and `public.default.commerce-endpoint` use your lab GraphQL URLs. Replace `<your-instance-id>` in both URLs with your Commerce instance id.
+First copy `demo-config.json` to `config.json`:
+
+```bash
+cp demo-config.json config.json
+```
+
+Open `config.json` and replace the values of `commerce-core-endpoint` and `commerce-endpoint` (under `public.default`) with your Adobe Commerce as a Cloud Service GraphQL endpoint. Replace `<your-instance-id>` with your Commerce instance id:
 
 ```json
-{
-  "public": {
-    "default": {
-      "commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
-      "commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
-      "headers": {
-        "cs": {
-          "Magento-Store-View-Code": "default",
-          "Magento-Website-Code": "base",
-          "Magento-Store-Code": "default"
-        }
-      }
-    }
-  }
-}
+"commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
+"commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
 ```
+
+Leave the rest of the file (headers, analytics, plugins) unchanged.
 
 Then start Claude Code:
 
