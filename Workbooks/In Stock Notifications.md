@@ -407,7 +407,7 @@ This section guides you through implementing the storefront portion of the in-st
 
 ### Storefront setup
 
-Set up the storefront project using `app-setup`:
+Navigate to the folder where the `commerce-pd-bcn-2026` repo was cloned (the parent folder of `extension`). Then set up the storefront project using `app-setup`:
 
 ```bash
 aio commerce extensibility app-setup
