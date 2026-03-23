@@ -46,5 +46,7 @@ workspace.json
 # GitHub-specific repo metadata (internal team info, workflows)
 .github/
 
-# Claude Code local settings - contains API keys and session config
-.claude/settings.local.json
+# Claude Code / app-setup generated files
+.claude/
+CLAUDE.md
+.mcp.json

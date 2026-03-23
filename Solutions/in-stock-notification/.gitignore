@@ -54,3 +54,8 @@ test/test-coverage
 
 # Onboarding workspace config - may contain secrets
 scripts/onboarding/config/workspace.json
+
+# Claude Code / app-setup generated files
+.claude/
+CLAUDE.md
+.mcp.json
