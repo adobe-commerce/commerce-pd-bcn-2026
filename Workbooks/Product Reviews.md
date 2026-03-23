@@ -297,30 +297,21 @@ and not needed for the product reviews, ratings, and Q&A requirements we impleme
 Keep only what the REQUIREMENTS and our implementation need.
 ```
 
-Once the cleanup is done (or if you skip it), you are ready to deploy. You can ask the agent to run the deployment with a prompt like:
+Once the cleanup is done (or if you skip it), ask the agent to deploy:
 
 ```text
-Deploy the extension.
+Deploy the extension using aio app deploy.
 ```
 
-Or run the command yourself from the extension directory:
+> **Note:** The `.env` file and workspace connection were already configured by `app-setup`, so no additional setup is needed before deploying.
+
+**Reference commands:**
 
 ```bash
 aio app deploy
 ```
 
-If the agent added `require-adobe-auth: true` to the actions, ask it to remove authentication so that the endpoints can be called directly from the storefront:
-
-```text
-Remove the requirement to provide a valid Adobe IMS access token from all
-product-reviews actions.
-```
-
-Then redeploy:
-
-```bash
-aio app deploy
-```
+> **Note:** All web actions must be public so the storefront can call them directly. If the agent set `require-adobe-auth: true` on any action, ask it to remove it and redeploy.
 
 ### Step 6: Test the extension
 

@@ -318,16 +318,22 @@ Once the agent completes the implementation, it proceeds to cleanup. Since only 
 
 > **Tip:** Ask the agent to also check the Admin UI SPA for leftovers from other domains. The Tax Classes page and its hooks may still be present from the starter kit scaffolding and need to be removed.
 
-After cleanup, deploy the extension. The `.env` file and workspace connection were already configured by `app-setup`, so you can proceed directly:
+Once the cleanup is done (or if you skip it), ask the agent to deploy and register the shipping carriers:
+
+```text
+Deploy the extension and register the shipping carriers in Commerce.
+Run aio app deploy, then npm run create-shipping-carriers.
+```
+
+> **Note:** The `.env` file and workspace connection were already configured by `app-setup`, so no additional setup is needed before deploying.
+
+**Reference commands:**
 
 ```bash
-# 1. Sync OAuth credentials from workspace
-npm run sync-oauth-credentials
-
-# 2. Deploy the extension
+# 1. Deploy the extension
 aio app deploy
 
-# 3. Register shipping carriers in Commerce
+# 2. Register shipping carriers in Commerce
 npm run create-shipping-carriers
 ```
 
@@ -656,7 +662,7 @@ Use the following tips if you encounter issues during the lab.
 | Symptom                                                                                                                       | Cause                                                                                                                                                                      | Fix                                                                                                                                                                                       |
 | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `aio app deploy` fails with "maxVersion is required in productDependencies"                                                   | The CLI validation requires both `minVersion` and `maxVersion` in `app.config.yaml` product dependencies.                                                                  | Add a `maxVersion` value to each `productDependencies` entry in `app.config.yaml`.                                                                                                        |
-| Deployment command fails                                                                                                      | OAuth credentials not synced before deploy.                                                                                                                                | Run `npm run sync-oauth-credentials` before `aio app deploy`. The `.env` file and workspace connection are handled by `app-setup`, but OAuth sync must be run separately.                 |
+| Deployment command fails                                                                                                      | The `.env` file is missing or incomplete.                                                                                                                                  | Re-run `aio commerce extensibility app-setup` if the file is missing. Verify that all required variables (OAuth credentials, Commerce URLs, Shipping Estimates API key) are populated.    |
 | Delivery estimate API returns 400 with validation errors                                                                      | Missing required fields in the request. The API requires all fields (see `SHIPPING_ESTIMATES.md`).                                                                         | Ensure the BFF action constructs a complete request body with all required fields populated from `.env` (origin) and the incoming request (destination).                                 |
 | Delivery estimate API returns 401                                                                                             | Missing `Authorization` header in the request to the dummy API.                                                                                                            | Ensure the BFF action includes the `Authorization: Bearer <API_KEY>` header when calling the external API. The API key should be read from `.env`.                                    |
 | Delivery estimate API returns 403                                                                                             | Invalid API key.                                                                                                                                                           | Verify the API key in `.env` matches the key in `SHIPPING_ESTIMATES.md`.                                                                                                                  |
