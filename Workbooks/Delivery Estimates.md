@@ -31,8 +31,8 @@ The following artifacts are provided to you for this lab. You do not need to cre
 | **Adobe Developer Console project**            | A pre-configured App Builder project (`PD 26 BCN XX`) with the required APIs and Runtime enabled.                                  |
 | **Adobe Commerce as a Cloud Service instance** | A sandbox instance (`PDBCNXX`) with product data and shopper accounts.                                                             |
 | **Storefront content space**                   | A pre-configured da.live content space connected to your Commerce instance.                                                        |
-| `**SHIPPING_ESTIMATES.md`**                    | The full API contract for the dummy delivery estimate API (endpoint, auth, request/response schemas, error reference, edge cases). |
-| `**pd-bcn-setup.sh`**                          | A setup script that validates prerequisites and installs CLI tooling.                                                              |
+| **`SHIPPING_ESTIMATES.md`**                    | The full API contract for the dummy delivery estimate API (endpoint, auth, request/response schemas, error reference, edge cases). |
+| **`pd-bcn-setup.sh`**                          | A setup script that validates prerequisites and installs CLI tooling.                                                              |
 
 
 ---
