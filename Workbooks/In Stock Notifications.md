@@ -308,7 +308,16 @@ and not needed for the in-stock notification requirements we implemented.
 Keep only what the REQUIREMENTS and our implementation need.
 ```
 
-Once the cleanup is done (or if you skip it), deploy the extension and configure event handling:
+Once the cleanup is done (or if you skip it), ask the agent to deploy and configure event handling:
+
+```text
+Deploy the extension, register the event provider, and subscribe to Commerce events.
+Run aio app deploy, then npm run onboard, then npm run commerce-event-subscribe.
+```
+
+> **Note:** The `.env` file and workspace connection were already configured by `app-setup`, so no additional setup is needed before deploying.
+
+**Reference commands:**
 
 ```bash
 # 1. Deploy the extension
@@ -322,6 +331,8 @@ npm run commerce-event-subscribe
 ```
 
 Validate the event subscription. Navigate to your Commerce instance and open **System > Event Subscriptions**. You should see a table of event records confirming that the extension is registered to receive inventory events.
+
+> **Note:** The proxy actions that the storefront calls must be public. If the agent set `require-adobe-auth: true` on those actions, ask it to remove it and redeploy. Event handler and scheduled actions should keep their default auth settings.
 
 ### Step 6: Test the extension
 
