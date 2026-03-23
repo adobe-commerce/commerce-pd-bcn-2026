@@ -360,7 +360,7 @@ curl -s -X POST \
 
 The response should include an `estimates` array and a `best_estimation` object with delivery dates, transit days, and cutoff times.
 
-### Create the service contract
+### Step 8: Create the service contract
 
 Now that the backend is complete, ask the agent to create a service contract for the storefront work:
 
