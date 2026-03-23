@@ -418,7 +418,6 @@ When prompted:
 1. **Select the starter kit** — Choose **Storefront (AEM Boilerplate Commerce)**.
 2. **Enter a folder name** — Use `storefront`.
 3. **Select your coding agent** — Choose **Claude Code**.
-4. **Select your organization, project, and workspace** — Use the same seat-number project as the extension.
 
 After the command completes, copy the `OUT_OF_STOCK_NOTIFICATION_CONTRACT.md` file (generated in the extension section) into your storefront project. Create the `storefront/docs` directory if it does not exist:
 
