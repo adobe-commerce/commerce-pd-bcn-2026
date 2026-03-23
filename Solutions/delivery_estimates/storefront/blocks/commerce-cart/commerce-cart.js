@@ -34,6 +34,7 @@ import '../../scripts/initializers/wishlist.js';
 
 import { readBlockConfig } from '../../scripts/aem.js';
 import { fetchPlaceholders, rootLink, getProductLink } from '../../scripts/commerce.js';
+import { fetchShippingMethodEstimates, formatDate } from '../../scripts/lib/delivery-estimates.js';
 
 export default async function decorate(block) {
   // Configuration
@@ -81,6 +82,15 @@ export default async function decorate(block) {
   const $emptyCart = fragment.querySelector('.cart__empty-cart');
   const $giftOptions = fragment.querySelector('.cart__gift-options');
   const $rightColumn = fragment.querySelector('.cart__right-column');
+  const $leftColumn = fragment.querySelector('.cart__left-column');
+
+  // Delivery estimate element — populated on cart/data events
+  const $deliveryEstimate = document.createElement('div');
+  $deliveryEstimate.className = 'cart__delivery-estimate';
+  $deliveryEstimate.hidden = true;
+  $leftColumn.prepend($deliveryEstimate);
+
+  let lastEstimateCartId = null;
 
   block.innerHTML = '';
   block.appendChild(fragment);
@@ -290,6 +300,46 @@ export default async function decorate(block) {
     })($giftOptions),
   ]);
 
+  // Updates the delivery estimate banner from available shipping method additional_data.
+  // Fire-and-forget — never blocks cart rendering.
+  async function updateDeliveryEstimate(cartId) {
+    if (!cartId) return;
+    try {
+      const estimatesMap = await fetchShippingMethodEstimates(cartId);
+      if (estimatesMap.size === 0) {
+        $deliveryEstimate.hidden = true;
+        return;
+      }
+
+      // Use the first method that has a delivery date
+      let estimate = null;
+      for (const [, e] of estimatesMap) {
+        if (e?.deliveryDate) { estimate = e; break; }
+      }
+      if (!estimate) {
+        $deliveryEstimate.hidden = true;
+        return;
+      }
+
+      const formattedDate = formatDate(estimate.deliveryDate);
+      const formattedSafe = estimate.safeDeliveryDate && estimate.safeDeliveryDate !== estimate.deliveryDate
+        ? formatDate(estimate.safeDeliveryDate)
+        : null;
+
+      const label = formattedSafe
+        ? `Get it by ${formattedDate} – ${formattedSafe}`
+        : `Get it by ${formattedDate}`;
+
+      $deliveryEstimate.textContent = '';
+      const $text = document.createElement('span');
+      $text.textContent = label;
+      $deliveryEstimate.appendChild($text);
+      $deliveryEstimate.hidden = false;
+    } catch (_) {
+      $deliveryEstimate.hidden = true;
+    }
+  }
+
   let cartViewEventPublished = false;
   // Events
   events.on(
@@ -304,6 +354,15 @@ export default async function decorate(block) {
       if (!cartViewEventPublished) {
         cartViewEventPublished = true;
         publishShoppingCartViewEvent();
+      }
+
+      // Update delivery estimate when cart has items and ID changes
+      if (!isEmpty && cartData?.id && cartData.id !== lastEstimateCartId) {
+        lastEstimateCartId = cartData.id;
+        updateDeliveryEstimate(cartData.id);
+      } else if (isEmpty) {
+        $deliveryEstimate.hidden = true;
+        lastEstimateCartId = null;
       }
     },
     { eager: true },

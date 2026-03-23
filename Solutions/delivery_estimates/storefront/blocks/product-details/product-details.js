@@ -33,6 +33,9 @@ import {
   getProductLink,
 } from '../../scripts/commerce.js';
 
+// Delivery estimates
+import { fetchDeliveryEstimate, formatDate } from '../../scripts/lib/delivery-estimates.js';
+
 // Initializers
 import { IMAGES_SIZES } from '../../scripts/initializers/pdp.js';
 import '../../scripts/initializers/cart.js';
@@ -313,6 +316,27 @@ export default async function decorate(block) {
       }
     },
   })($addToCart);
+
+  // Delivery estimate — fire-and-forget, never blocks purchase flow
+  (async () => {
+    try {
+      const result = await fetchDeliveryEstimate();
+      const deliveryDate = result?.best_estimation?.delivery_date;
+      if (!deliveryDate) return;
+
+      const $estimate = document.createElement('div');
+      $estimate.className = 'product-details__delivery-estimate';
+
+      const $text = document.createElement('span');
+      $text.textContent = `Get it by ${formatDate(deliveryDate)}`;
+      $estimate.appendChild($text);
+
+      const $buttons = block.querySelector('.product-details__buttons');
+      if ($buttons) $buttons.after($estimate);
+    } catch (_) {
+      // silent fail — never block purchase flow
+    }
+  })();
 
   // Lifecycle Events
   events.on('pdp/valid', (valid) => {

@@ -131,6 +131,23 @@
     margin: 0;
 }
 
+/* Delivery estimate badge injected per shipping method row */
+.checkout-shipping-method__delivery-estimate {
+    margin-top: var(--spacing-xxsmall);
+    font: var(--type-body-2-default-font);
+    letter-spacing: var(--type-body-2-default-letter-spacing);
+    color: var(--color-neutral-700);
+}
+
+.checkout-shipping-method__countdown {
+    display: block;
+    margin-top: var(--spacing-xxsmall);
+    font: var(--type-details-caption-1-font);
+    letter-spacing: var(--type-details-caption-1-letter-spacing);
+    color: var(--color-positive-800);
+    font-weight: 700;
+}
+
 /* Cart Summary */
 .checkout__block .cart-cart-summary-list {
     padding: var(--spacing-medium);

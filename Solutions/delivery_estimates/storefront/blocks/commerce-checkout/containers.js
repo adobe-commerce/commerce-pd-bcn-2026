@@ -69,6 +69,13 @@ import {
   rootLink,
 } from '../../scripts/commerce.js';
 
+// Delivery estimates
+import {
+  fetchShippingMethodEstimates,
+  formatDate,
+  formatCountdown,
+} from '../../scripts/lib/delivery-estimates.js';
+
 // Constants
 import {
   ADDRESS_INPUT_DEBOUNCE_TIME,
@@ -323,14 +330,98 @@ export const renderBillToShippingAddress = async (container) => renderContainer(
 );
 
 /**
+ * Injects delivery estimate badges into rendered shipping method rows.
+ * Uses the drop-in's input value format: "${carrier_code} - ${method_code}".
+ * Never throws — all errors are swallowed.
+ *
+ * @param {HTMLElement} container - The delivery section container
+ * @param {Map<string, object>} estimatesMap - Map from method value key to estimate fields
+ */
+function injectShippingEstimates(container, estimatesMap) {
+  const methodDivs = container.querySelectorAll('.checkout-shipping-methods__method');
+  if (methodDivs.length === 0 || estimatesMap.size === 0) return;
+
+  methodDivs.forEach((div) => {
+    const input = div.querySelector('input[name="shipping-method"]');
+    if (!input) return;
+
+    const estimate = estimatesMap.get(input.value);
+
+    // Remove existing badge to prevent duplicates on re-injection
+    div.querySelector('.checkout-shipping-method__delivery-estimate')?.remove();
+
+    if (!estimate?.deliveryDate) return;
+
+    const $badge = document.createElement('div');
+    $badge.className = 'checkout-shipping-method__delivery-estimate';
+
+    const $date = document.createElement('span');
+    $date.textContent = `Est. delivery: ${formatDate(estimate.deliveryDate)}`;
+    $badge.appendChild($date);
+
+    const countdown = formatCountdown(estimate.cutoffDatetimeUtc);
+    if (countdown) {
+      const $countdown = document.createElement('span');
+      $countdown.className = 'checkout-shipping-method__countdown';
+      $countdown.textContent = countdown;
+      $badge.appendChild($countdown);
+    }
+
+    div.appendChild($badge);
+  });
+}
+
+/**
+ * Sets up delivery estimate injection for the shipping methods section.
+ * Listens to checkout events to fetch additional_data and uses a MutationObserver
+ * to detect when the drop-in renders method rows. Fire-and-forget — never blocks checkout.
+ *
+ * @param {HTMLElement} container - The delivery section container
+ */
+function setupShippingEstimateInjection(container) {
+  let estimatesMap = new Map();
+
+  const observe = () => observer.observe(container, { childList: true, subtree: true });
+
+  const observer = new MutationObserver(() => {
+    if (!container.querySelector('.checkout-shipping-methods__method')) return;
+    observer.disconnect();
+    injectShippingEstimates(container, estimatesMap);
+    observe();
+  });
+  observe();
+
+  async function handleCheckoutData(data) {
+    if (!data?.id) return;
+    try {
+      estimatesMap = await fetchShippingMethodEstimates(data.id);
+      observer.disconnect();
+      injectShippingEstimates(container, estimatesMap);
+      observe();
+    } catch (_) {
+      // silent fail — never block checkout flow
+    }
+  }
+
+  events.on('checkout/initialized', handleCheckoutData, { eager: true });
+  events.on('checkout/updated', handleCheckoutData);
+}
+
+/**
  * Renders available shipping methods with selection interface
  * @param {HTMLElement} container - DOM element to render shipping methods in
  * @returns {Promise<Object>} - The rendered shipping methods component
  */
-export const renderShippingMethods = async (container) => renderContainer(
-  CONTAINERS.SHIPPING_METHODS,
-  async () => CheckoutProvider.render(ShippingMethods)(container),
-);
+export const renderShippingMethods = async (container) => {
+  const result = await renderContainer(
+    CONTAINERS.SHIPPING_METHODS,
+    async () => CheckoutProvider.render(ShippingMethods)(container),
+  );
+
+  setupShippingEstimateInjection(container);
+
+  return result;
+};
 
 /**
  * Renders payment methods with credit card integration - original regular checkout functionality
