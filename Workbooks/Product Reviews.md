@@ -5,7 +5,7 @@ This workbook guides you through building an extension that allows customers to 
 You build two parts:
 
 - **App Builder extension** — A middleware layer that connects to the external Product Ratings, Reviews & Q&A API and exposes public REST endpoints for the storefront.
-- **Storefront integration** — A product review block on the PDP that displays reviews and Q&A, with forms for shoppers to submit reviews, questions, and answers.
+- **Storefront integration** — Product reviews and Q&A in the product details area on the PDP, with forms for shoppers to submit reviews, questions, and answers (implemented as an update to the existing product details block).
 
 > **Note:** AI agents are non-deterministic. The prompts, questions, and outputs in this workbook are examples. Your agent may produce different questions, requirements, or architecture proposals. Use the examples to steer the agent toward a similar outcome.
 
@@ -107,7 +107,15 @@ When prompted:
 5. **Select your Commerce instance** — Choose the instance that matches your seat number (e.g. seat **07** → **PDBCN07**).
 6. **Enter the event prefix for your workspace** — Use the prefix that matches your seat number (e.g. seat **07** → `pdbcn07`). Use only letters, numbers, and underscores.
 
-After the command completes, save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
+After the command completes, rename `AGENTS.md` to `CLAUDE.md` in the project directory so Claude Code can use it as its instructions file:
+
+```bash
+mv extension/AGENTS.md extension/CLAUDE.md
+```
+
+> **Windows:** `move extension\AGENTS.md extension\CLAUDE.md`
+
+Save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
 
 ```json
 {
@@ -124,12 +132,6 @@ After the command completes, save the following Claude Code configuration to `.c
 
 > **Note:** The `API_KEY` will be provided during the lab.
 
-Then, from the `commerce-pd-bcn-2026` directory, create a symlink so Claude Code uses the agent instructions:
-
-```bash
-ln -s AGENTS.md extension/CLAUDE.md
-```
-
 ### Step 4: Copy the API contract into your project
 
 Copy the provided `PRODUCT_RATINGS_AND_REVIEWS.md` file into your extension project so the agent can reference it:
@@ -137,6 +139,8 @@ Copy the provided `PRODUCT_RATINGS_AND_REVIEWS.md` file into your extension proj
 ```bash
 cp API_Contracts/PRODUCT_RATINGS_AND_REVIEWS.md extension/docs/PRODUCT_RATINGS_AND_REVIEWS.md
 ```
+
+> **Windows:** `copy API_Contracts\PRODUCT_RATINGS_AND_REVIEWS.md extension\docs\PRODUCT_RATINGS_AND_REVIEWS.md`
 
 ### Step 5: Verify the API is reachable
 
@@ -245,9 +249,9 @@ The agent returns with a series of questions it needs to answer before it can st
 **Example agent questions:**
 
 1. **REST API — host and consumers** — Should the REST API be part of this App Builder app (web actions on Adobe I/O Runtime) that storefronts call? Who calls it (EDS Storefront, custom/headless storefront, or both)? Do you need CORS or public (unauthenticated) access?
-1. **Endpoint coverage** — Should the extension expose all endpoints from the contract (reviews, ratings, Q&A, product-ugc summary), or only a subset?
-1. **Authentication storage** — Should the API key for the external service be stored in the `.env` file as an action parameter?
-1. **Endpoint mapping** — Should the extension expose the same URL paths as the external API, or use different paths?
+2. **Endpoint coverage** — Should the extension expose all endpoints from the contract (reviews, ratings, Q&A, product-ugc summary), or only a subset?
+3. **Authentication storage** — Should the API key for the external service be stored in the `.env` file as an action parameter?
+4. **Endpoint mapping** — Should the extension expose the same URL paths as the external API, or use different paths?
 
 **Example answers:**
 
@@ -341,11 +345,50 @@ Example prompt:
 Produce a storefront integration guide for the EDS/Edge Delivery team. Document the extension endpoints, how to call them, and any configuration or sample payloads needed so the storefront can be built using this guide (e.g. by another agent). Save the guide to docs/STOREFRONT_INTEGRATION_GUIDE.md.
 ```
 
+**Optional manual tests:** The curl commands below assume your shell has `API_URL` set to your deployed extension’s base URL (use the runtime URL from deployment output, or the base URL documented in `STOREFRONT_INTEGRATION_GUIDE.md`).
+
+**Submit a question:**
+
+```bash
+curl -s -X POST "$API_URL/qa-post" \
+  -H "Content-Type: application/json" \
+  -d '{"sku":"ADB153","type":"question","content":"Is this dishwasher safe?","user":"test@example.com"}'
+```
+
+**Submit an answer** (use the `id` from the question response as `questionId`):
+
+```bash
+curl -s -X POST "$API_URL/qa-post" \
+  -H "Content-Type: application/json" \
+  -d '{"sku":"ADB153","type":"answer","questionId":"<QUESTION-UUID>","content":"Yes, it is.","user":"support@example.com"}'
+```
+
+**Verify data with GET requests:**
+
+```bash
+curl -s "$API_URL/reviews-get?sku=ADB153"
+curl -s "$API_URL/qa-get?sku=ADB153"
+```
+
+> **Tip:** Use SKU `ADB153` for a product that has both review and Q&A content, and `ADB152` for a product with no reviews. This data configuration enables testing both populated and empty states in the storefront.
+
+### Create the service contract
+
+Now that the extension is deployed and tested, ask the agent to create a service contract for the storefront work:
+
+```text
+Create an API service contract for the product reviews and Q&A proxy endpoints.
+The service contract should document the App Builder extension's public API —
+the endpoints, request/response formats, and error handling — so a frontend
+developer can implement the storefront integration without needing to reference
+the external API contract. Name this file PRODUCT_REVIEWS_API_CONTRACT.md
+```
+
 ---
 
 ## Connect to the storefront
 
-This section guides you through implementing the storefront portion of the product reviews and Q&A extension using Edge Delivery Services and AI-assisted development tools. You add a product review block to the PDP that displays both review and Q&A content, and allows shoppers to submit new content.
+This section guides you through implementing the storefront portion of the product reviews and Q&A extension using Edge Delivery Services and AI-assisted development tools. You extend the product details block on the PDP so it displays review and Q&A content, and allows shoppers to submit new content.
 
 > **Note:** The prompts provided are starting points. Although you can use them without modification, consider having a natural conversation with the agent. When working with AI-assisted development tools, there are always natural variations in the code and responses generated by the agent. If you encounter any issues with your code, ask the agent to help you debug it.
 
@@ -380,11 +423,13 @@ After the command completes, save the following Claude Code configuration to `.c
 
 > **Note:** The `API_KEY` will be provided during the lab.
 
-Then, from the `commerce-pd-bcn-2026` directory, create a symlink so Claude Code uses the agent instructions:
+Rename `AGENTS.md` to `CLAUDE.md` in the storefront project so Claude Code can use it as its instructions file:
 
 ```bash
-ln -s AGENTS.md storefront/CLAUDE.md
+mv storefront/AGENTS.md storefront/CLAUDE.md
 ```
+
+> **Windows:** `move storefront\AGENTS.md storefront\CLAUDE.md`
 
 Copy the `STOREFRONT_INTEGRATION_GUIDE.md` file from the extension project into your storefront project (this guide was produced in Step 7 of the extension section). Create the `storefront/docs` directory if it does not exist:
 
@@ -392,6 +437,14 @@ Copy the `STOREFRONT_INTEGRATION_GUIDE.md` file from the extension project into 
 mkdir -p storefront/docs
 cp extension/docs/STOREFRONT_INTEGRATION_GUIDE.md storefront/docs/STOREFRONT_INTEGRATION_GUIDE.md
 ```
+
+Copy the `PRODUCT_REVIEWS_API_CONTRACT.md` file (generated in the extension section) into your storefront project:
+
+```bash
+cp extension/docs/PRODUCT_REVIEWS_API_CONTRACT.md storefront/docs/PRODUCT_REVIEWS_API_CONTRACT.md
+```
+
+> **Windows:** `copy extension\docs\PRODUCT_REVIEWS_API_CONTRACT.md storefront\docs\PRODUCT_REVIEWS_API_CONTRACT.md`
 
 ### Step 1: Validate the environment
 
@@ -473,13 +526,13 @@ When prompted:
 
 ### Step 2: Provide the initial prompt
 
-With the integration guide already in your project, prompt the agent to implement the product review feature. The prompt asks the agent to use the project manager skill, which triggers a phased planning workflow before implementation.
+With the service contract already in your project, prompt the agent to implement the product review feature. The prompt includes instructions to use the project manager skill, which triggers a phased planning workflow before implementation.
 
 ```text
-You are integrating Product UGC (reviews, ratings, Q&A) into the EDS storefront.
-The full API reference is in @docs/STOREFRONT_INTEGRATION_GUIDE.md.
-**Critical constraint: Do NOT create new content blocks. All UGC functionality must be added to the existing product details block only.**
-Use the project manager skill to plan this implementation.
+Analyze @docs/PRODUCT_REVIEWS_API_CONTRACT.md and update the product details block
+using the API specified in the contract to render a new section with data from that API. The new data should render both reviews and Q&A
+content at the bottom of the product detail page, with forms for shoppers to submit reviews,
+questions, and answers. Use the project manager skill to plan this implementation. DO NOT create a new content block for this feature, this implementation should be an update to the existing product details block.
 ```
 
 > **Tip:** Specifically requesting to use the project manager skill triggers the phased workflow that helps you steer the implementation. This ensures key assumptions and missing requirements are identified early in the process.
@@ -491,8 +544,8 @@ The agent returns with a series of questions it needs to answer before it can st
 **Example agent questions:**
 
 1. **API base URL** — How should the storefront get the product-reviews API base URL? Options may include a config block (for example, a table with `apiBaseUrl`), global placeholders, or another approach.
-1. **SKU source** — Should the block read the SKU from the PDP context (current product) or from block configuration?
-1. **Form behavior** — After a successful submission, should the form hide, show a success message, or remain visible but disabled?
+2. **SKU source** — Should the block read the SKU from the PDP context (current product) or from block configuration?
+3. **Form behavior** — After a successful submission, should the form hide, show a success message, or remain visible but disabled?
 
 **Example answers:**
 
@@ -520,7 +573,7 @@ The agent updates the requirements document for you to review. Verify that:
 - Forms exist for submitting reviews, questions, and answers.
 - Pagination is supported for both review and Q&A content.
 - The API integration uses the base URL from the block table.
-- Success and error states are handled as documented in `STOREFRONT_INTEGRATION_GUIDE.md`.
+- Success and error states are handled according to the contract in `PRODUCT_REVIEWS_API_CONTRACT.md`.
 
 > **Note:** AI agents are non-deterministic and their behaviors differ depending on the model and coding agent. You may get a different set of questions that produce a different set of requirements and architecture. If so, try to steer the agent in the direction such that the implementation closely matches what is presented in this workbook before proceeding.
 
@@ -550,7 +603,7 @@ Start the development server and test the block.
    http://localhost:3000/products/<product-slug>/ADB153
    ```
 
-1. Verify that the product review block displays reviews and Q&A content, and that the submission forms work.
+1. Verify that the product details block shows reviews and Q&A content, and that the submission forms work.
 
 You can do manual testing or ask the agent to use its browser capabilities to test for you:
 
@@ -598,7 +651,7 @@ Here is a summary of the topics covered in this lab:
 - **Testing:** Validating extension endpoints and responses, and data flow between the storefront, extension, and external API.
 - **Service contracts:** Using API contracts to bridge backend extensions and storefront implementations.
 - **Phased storefront integration:** Working through requirements, architecture, and implementation using AI-assisted skills.
-- **PDP block:** Adding a product review block to the PDP that displays reviews and Q&A with submission forms and pagination.
+- **PDP integration:** Updating the product details block on the PDP to display reviews and Q&A with submission forms and pagination (without creating a new block).
 
 ---
 
