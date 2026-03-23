@@ -40,5 +40,11 @@ coverage
 # App builder config
 commerce-backend-ui-1/web-src/src/config.json
 
-# claude
-.claude/
+# Workspace config - contains credentials
+workspace.json
+
+# GitHub-specific repo metadata (internal team info, workflows)
+.github/
+
+# Claude Code local settings - contains API keys and session config
+.claude/settings.local.json
