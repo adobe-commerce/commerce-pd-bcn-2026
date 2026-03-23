@@ -172,11 +172,10 @@ You should receive a 200 response with an `estimates` array and a `best_estimati
 This section guides you through developing the App Builder backend for the delivery estimates extension. The backend provides three actions:
 
 
-| Action                      | Type                  | Purpose                                                                      |
-| --------------------------- | --------------------- | ---------------------------------------------------------------------------- |
-| `delivery-estimates`        | Standalone web action | BFF for storefront — PDP and cart call this for delivery dates               |
-| `shipping-methods`          | Webhook action        | Enriches shipping rates with delivery dates in `additional_data` at checkout |
-| `delivery-estimates-config` | Admin backend action  | CRUD for configuration stored in `aio-lib-state`                             |
+| Action               | Type                  | Purpose                                                                      |
+| -------------------- | --------------------- | ---------------------------------------------------------------------------- |
+| `delivery-estimates` | Standalone web action | BFF for storefront — PDP and cart call this for delivery dates               |
+| `shipping-methods`   | Webhook action        | Enriches shipping rates with delivery dates in `additional_data` at checkout |
 
 
 ### Step 0: Start Claude Code in the project directory
@@ -268,7 +267,7 @@ The agent returns with a series of clarifying questions covering topics such as 
 
 1. **Target environment** — Are you building for PaaS (on-premise) or SaaS (Adobe Commerce as a Cloud Service)?
 2. **Scope** — Should this be a standalone BFF action (storefront calls it directly), webhook enrichment (extend shipping methods at checkout), or both?
-3. **Admin configurability** — Should settings like API URL, API key, and origin address be configurable via the Commerce Admin, or stored in `.env`?
+3. **Configuration source** — Settings (API URL, API key, origin address) will be stored in `.env`.
 4. **Origin address** — Where does the ship-from (warehouse) address come from? Should it be a static configuration or dynamically resolved?
 5. **Caching** — Should delivery estimates be cached on the server side to reduce calls to the external API? If so, what TTL?
 
@@ -281,24 +280,20 @@ Clarifications:
    (A) Can the PDP/cart call directly the 3rd party API - or are there any
        benefits of wrapping this call with a runtime action?
    (B) Let's use the shipping-methods webhook
-3. Can we make this configurable via Adobe Commerce Admin UI. Let's use a
-   SPA that uses Admin UI SDK to integrate with the admin, and since we
-   are adding this config screen, let's make configurable anything else
-   that makes sense to avoid redeployments when changing settings
+3. Store configuration (API URL, API key, origin address) in `.env`
 ```
 
-> **Tip:** Asking the agent whether the storefront should call the third-party API directly or go through a runtime action triggers a useful architectural discussion. The agent explains the benefits of the BFF (Backend-for-Frontend) pattern: the API key stays server-side, CORS is handled, caching is centralized, and you get vendor abstraction. Asking for Admin UI configurability pushes the agent to store all settings in `aio-lib-state` instead of `.env`, eliminating redeployments when changing settings.
+> **Tip:** Asking the agent whether the storefront should call the third-party API directly or go through a runtime action triggers a useful architectural discussion. The agent explains the benefits of the BFF (Backend-for-Frontend) pattern: the API key stays server-side, CORS is handled, caching is centralized, and you get vendor abstraction.
 
-> **Note:** Your agent may ask different questions. Use these answers as guidance for steering the agent toward the same functional outcome: a BFF action for storefront calls, a shipping-methods webhook for checkout enrichment, and an Admin UI config page that stores settings in `aio-lib-state`.
+> **Note:** Your agent may ask different questions. Use these answers as guidance for steering the agent toward the same functional outcome: a BFF action for storefront calls and a shipping-methods webhook for checkout enrichment.
 
 ### Step 3: Review requirements and architecture
 
 The agent generates requirements and architecture documents for you to review. Verify that the requirements match the answers you provided and that the architecture covers:
 
-- A **BFF action** (`delivery-estimates`) — A standalone web action that the storefront calls from PDP and cart pages. It reads configuration from `aio-lib-state`, calls the external delivery estimate API, and returns formatted estimates.
+- A **BFF action** (`delivery-estimates`) — A standalone web action that the storefront calls from PDP and cart pages. It reads configuration from `.env`, calls the external delivery estimate API, and returns formatted estimates.
 - A **webhook action** (`shipping-methods`) — Enriches shipping rates with delivery dates in `additional_data` during checkout. Uses the `plugin.out_of_process_shipping_methods.api.shipping_rate_repository.get_rates` webhook method.
-- An **Admin config action** (`delivery-estimates-config`) — CRUD for configuration (API URL, API key, origin address, carriers, cache TTL) stored in `aio-lib-state`.
-- **Shared libraries** — An HTTP client for the external API and a config module for reading/writing `aio-lib-state`.
+- **Shared libraries** — An HTTP client for the external API and a config module for reading settings from `.env`.
 
 > **Note:** AI agents are non-deterministic and their behaviors differ depending on the model and coding agent. You may get a different set of questions that produce a different set of requirements and architecture. If so, try to steer the agent in a direction such that the implementation closely matches what is presented in this workbook before proceeding.
 
@@ -581,12 +576,11 @@ Use the following tips if you encounter issues during the lab.
 
 | Symptom                                                                                                                       | Cause                                                                                                                                                                      | Fix                                                                                                                                                                                       |
 | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Admin UI config action returns `400 Bad Request` with "Request defines parameters that are not allowed (reserved properties)" | The frontend hook is sending `__ow_method` in the request body. Properties prefixed with `__ow_` are reserved by OpenWhisk and rejected when the action has `final: true`. | Send a custom `method` property instead of `__ow_method`. The backend action reads `params.method` first, then falls back to `params.__ow_method` (which Runtime provides automatically). |
 | `aio app deploy` fails with "maxVersion is required in productDependencies"                                                   | The CLI validation requires both `minVersion` and `maxVersion` in `app.config.yaml` product dependencies.                                                                  | Add a `maxVersion` value to each `productDependencies` entry in `app.config.yaml`.                                                                                                        |
 | Deployment command fails                                                                                                      | OAuth credentials not synced before deploy.                                                                                                                                | Run `npm run sync-oauth-credentials` before `aio app deploy`. The `.env` file and workspace connection are handled by `app-setup`, but OAuth sync must be run separately.                 |
-| Delivery estimate API returns 400 with validation errors                                                                      | Missing required fields in the request. The API requires all fields (see `SHIPPING_ESTIMATES.md`).                                                                         | Ensure the BFF action constructs a complete request body with all required fields populated from Admin UI config (origin) and the incoming request (destination).                         |
-| Delivery estimate API returns 401                                                                                             | Missing `Authorization` header in the request to the dummy API.                                                                                                            | Ensure the BFF action includes the `Authorization: Bearer <API_KEY>` header when calling the external API. The API key should be read from `aio-lib-state` config.                        |
-| Delivery estimate API returns 403                                                                                             | Invalid API key.                                                                                                                                                           | Verify the API key in the Admin UI configuration matches the key in `SHIPPING_ESTIMATES.md`.                                                                                              |
+| Delivery estimate API returns 400 with validation errors                                                                      | Missing required fields in the request. The API requires all fields (see `SHIPPING_ESTIMATES.md`).                                                                         | Ensure the BFF action constructs a complete request body with all required fields populated from `.env` (origin) and the incoming request (destination).                                 |
+| Delivery estimate API returns 401                                                                                             | Missing `Authorization` header in the request to the dummy API.                                                                                                            | Ensure the BFF action includes the `Authorization: Bearer <API_KEY>` header when calling the external API. The API key should be read from `.env`.                                    |
+| Delivery estimate API returns 403                                                                                             | Invalid API key.                                                                                                                                                           | Verify the API key in `.env` matches the key in `SHIPPING_ESTIMATES.md`.                                                                                                                  |
 
 
 ### Storefront (Edge Delivery Services)
@@ -628,7 +622,7 @@ Here is a summary of the topics covered in this lab:
 
 Use the following suggestions to extend your delivery estimates service:
 
-- **Connect a real carrier API:** Replace the dummy API with a live shipping API such as UPS, FedEx, or USPS by changing the Service URL and API key in the Admin UI.
+- **Connect a real carrier API:** Replace the dummy API with a live shipping API such as UPS, FedEx, or USPS by updating the Service URL and API key in `.env`.
 - **Support anonymous shoppers:** Add a postal code input on PDP and cart pages so shoppers who are not logged in can also see delivery estimates.
 - **Extend carrier mappings:** Add more carrier codes to `CARRIER_MAP` to display delivery dates for additional shipping methods.
 - **Add server-side caching:** Implement `aio-lib-state` caching in the BFF action to reduce calls to the external API for repeated origin/destination pairs.
