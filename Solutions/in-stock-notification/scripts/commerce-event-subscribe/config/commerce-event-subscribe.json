@@ -1,0 +1,21 @@
+[
+  {
+    "event": {
+      "name": "observer.cataloginventory_stock_item_save_commit_after",
+      "fields": [
+        {
+          "name": "product_id"
+        },
+        {
+          "name": "qty"
+        },
+        {
+          "name": "is_in_stock"
+        },
+        {
+          "name": "_origData"
+        }
+      ]
+    }
+  }
+]

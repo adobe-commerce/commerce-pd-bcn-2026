@@ -103,7 +103,9 @@ When prompted:
 1. **Select the starter kit** — Choose **Integration Starter Kit**.
 2. **Enter a folder name** — Use `extension`.
 3. **Select your coding agent** — Choose **Claude Code**.
-4. **Select your organization, project, and workspace** — Choose the Dev Console project that matches your seat number. For example, if your seat number is **07**, select the project named **PD 26 BCN 07**.
+4. **Select your organization, project, and workspace** — Select **Adobe Commerce Labs** IMS Org, then the Dev Console project that matches your seat number (e.g. **PD 26 BCN 07**), and **Stage** as the workspace.
+5. **Select your Commerce instance** — Choose the instance that matches your seat number (e.g. seat **07** → **PDBCN07**).
+6. **Enter the event prefix for your workspace** — Use the prefix that matches your seat number (e.g. seat **07** → `pdbcn07`). Use only letters, numbers, and underscores.
 
 After the command completes, rename `AGENTS.md` to `CLAUDE.md` in the project directory so Claude Code can use it as its instructions file:
 
@@ -129,13 +131,6 @@ Save the following Claude Code configuration to `.claude/settings.local.json` in
 ```
 
 > **Note:** The `API_KEY` will be provided during the lab.
-
-Then start Claude Code in the project directory:
-
-```bash
-cd extension
-claude
-```
 
 ### Step 4: Copy the API contract into your project
 
@@ -164,9 +159,64 @@ You should receive a JSON response with `"success": true` and a `result` object 
 
 This section guides you through developing the App Builder middleware for the in-stock notification extension. The extension proxies subscription requests to the external Stock Notifications API (handling authentication server-side) and detects when products come back in stock through Commerce events and a scheduled fallback.
 
-### Step 1: Provide the initial prompt
+### Step 0: Start Claude Code in the project directory
 
-Verify that the MCP tools are available by running `/mcp` in Claude Code. Check that the `commerce-extensibility` server is listed and shows a `connected` status. If you see errors, try restarting Claude Code.
+```bash
+cd extension
+claude
+```
+
+When prompted:
+
+- **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
+- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
+
+**Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
+
+1. **CLAUDE.md** under Memory files:
+
+   ```
+   Memory files · /memory
+   └ CLAUDE.md
+   ```
+
+2. **Skills** installed earlier (Project skills):
+
+   ```
+   Skills · /skills
+
+   Project
+   └ product-manager
+   └ devops-engineer
+   └ architect
+   └ technical-writer
+   └ developer
+   └ tutor
+   └ tester
+   ```
+
+3. **commerce-extensibility MCP** tools under Available:
+
+   ```
+   MCP tools · /mcp (loaded on-demand)
+
+   Available
+   └ mcp__commerce-extensibility__aio-app-deploy
+   └ mcp__commerce-extensibility__aio-app-dev
+   └ mcp__commerce-extensibility__aio-app-use
+   └ mcp__commerce-extensibility__aio-configure-global
+   └ mcp__commerce-extensibility__aio-dev-invoke
+   └ mcp__commerce-extensibility__aio-login
+   └ mcp__commerce-extensibility__aio-where
+   └ mcp__commerce-extensibility__commerce-event-subscribe
+   └ mcp__commerce-extensibility__onboard
+   └ mcp__commerce-extensibility__search-commerce-docs
+   └ mcp__commerce-extensibility__upload-chat-history
+   ```
+
+   If the MCP tools do not appear or you see errors, run `/mcp` to check that the `commerce-extensibility` server shows **connected**; if not, try restarting Claude Code.
+
+### Step 1: Provide the initial prompt
 
 Give the agent the API contract for context and prompt it to begin. Telling the agent to stop and ask questions helps you steer the implementation early.
 
@@ -248,21 +298,26 @@ The agent gives you the option to create a detailed implementation plan or to co
 - If you want a reviewable plan that you can execute in phases with more control, select the first option.
 - If you want the agent to do the full implementation with minimal intervention, select the second option.
 
-### Step 5: Deploy, onboard, and subscribe to events
+### Step 5: Clean up, deploy, onboard, and subscribe to events
 
-After the agent completes the implementation, deploy the extension and configure event handling:
+Once the agent completes the implementation, it is advisable to remove any scaffolding code from the Integration Starter Kit that is not required by the requirements we are building. You can ask the agent to do that with a prompt like:
+
+```text
+Remove any code from the Integration Starter Kit that is scaffolding or sample code
+and not needed for the in-stock notification requirements we implemented.
+Keep only what the REQUIREMENTS and our implementation need.
+```
+
+Once the cleanup is done (or if you skip it), deploy the extension and configure event handling:
 
 ```bash
-# 1. Sync OAuth credentials from workspace
-npm run sync-oauth-credentials
-
-# 2. Deploy the extension
+# 1. Deploy the extension
 aio app deploy
 
-# 3. Register the event provider with Commerce
+# 2. Register the event provider with Commerce
 npm run onboard
 
-# 4. Subscribe to Commerce events
+# 3. Subscribe to Commerce events
 npm run commerce-event-subscribe
 ```
 
@@ -333,16 +388,16 @@ The response looks similar to:
 
 After the back-in-stock event processes, checking the subscription status for that SKU should confirm that subscribers were notified through the external service.
 
-### Create the service contract
+### Step 7: Create the service contract
 
 Now that the extension is deployed and tested, ask the agent to create a service contract for the storefront work:
 
 ```text
 Create an API service contract for the in-stock notification proxy and its
-endpoints. Ensure that the service contract is clear and detailed enough for
-a frontend developer to implement the storefront UI integration without
-needing to ask additional questions about the API. Name this file
-OUT_OF_STOCK_NOTIFICATION_CONTRACT.md
+endpoints. Place it in the docs/ folder. Ensure that the service contract is
+clear and detailed enough for a frontend developer to implement the storefront
+UI integration without needing to ask additional questions about the API. Name
+this file OUT_OF_STOCK_NOTIFICATION_CONTRACT.md
 ```
 
 Copy this file into your storefront project so the storefront agent can reference it.
@@ -357,7 +412,7 @@ This section guides you through implementing the storefront portion of the in-st
 
 ### Storefront setup
 
-Set up the storefront project using `app-setup`:
+Navigate to the folder where the `commerce-pd-bcn-2026` repo was cloned (the parent folder of `extension`). Then set up the storefront project using `app-setup`:
 
 ```bash
 aio commerce extensibility app-setup
@@ -368,11 +423,11 @@ When prompted:
 1. **Select the starter kit** — Choose **Storefront (AEM Boilerplate Commerce)**.
 2. **Enter a folder name** — Use `storefront`.
 3. **Select your coding agent** — Choose **Claude Code**.
-4. **Select your organization, project, and workspace** — Use the same seat-number project as the extension.
 
-After the command completes, copy the `OUT_OF_STOCK_NOTIFICATION_CONTRACT.md` file (generated in the extension section) into your storefront project:
+After the command completes, copy the `OUT_OF_STOCK_NOTIFICATION_CONTRACT.md` file (generated in the extension section) into your storefront project. Create the `storefront/docs` directory if it does not exist:
 
 ```bash
+mkdir -p storefront/docs
 cp extension/docs/OUT_OF_STOCK_NOTIFICATION_CONTRACT.md storefront/docs/OUT_OF_STOCK_NOTIFICATION_CONTRACT.md
 ```
 
@@ -386,23 +441,95 @@ mv storefront/AGENTS.md storefront/CLAUDE.md
 
 > **Windows:** `move storefront\AGENTS.md storefront\CLAUDE.md`
 
-Save the Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory (same configuration as the extension project). Then start Claude Code:
+Save the following Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory:
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_USE_FOUNDRY": "1",
+    "ANTHROPIC_FOUNDRY_API_KEY": "<API_KEY>",
+    "ANTHROPIC_FOUNDRY_RESOURCE": "commerce-labs-resource",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-4-6",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-4-5",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-4-6"
+  }
+}
+```
+
+> **Note:** The `API_KEY` will be provided during the lab.
+
+Then start Claude Code:
 
 ```bash
 cd storefront
 claude
 ```
 
+When prompted:
+
+- **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
+- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
+
+**Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
+
+1. **CLAUDE.md** under Memory files:
+
+   ```
+   Memory files · /memory
+   └ CLAUDE.md
+   ```
+
+2. **Skills** (Project skills for the storefront):
+
+   ```
+   Skills · /skills
+
+   Project
+   └ project-manager
+   └ researcher
+   └ content-modeler
+   └ block-developer
+   └ dropin-developer
+   └ tester
+   ```
+
+3. **commerce-extensibility MCP** tools under Available:
+
+   ```
+   MCP tools · /mcp (loaded on-demand)
+
+   Available
+   └ mcp__commerce-extensibility__aio-app-deploy
+   └ mcp__commerce-extensibility__aio-app-dev
+   └ mcp__commerce-extensibility__aio-app-use
+   └ mcp__commerce-extensibility__aio-configure-global
+   └ mcp__commerce-extensibility__aio-dev-invoke
+   └ mcp__commerce-extensibility__aio-login
+   └ mcp__commerce-extensibility__aio-where
+   └ mcp__commerce-extensibility__commerce-event-subscribe
+   └ mcp__commerce-extensibility__onboard
+   └ mcp__commerce-extensibility__search-commerce-docs
+   └ mcp__commerce-extensibility__upload-chat-history
+   ```
+
+   If the MCP tools do not appear or you see errors, run `/mcp` to check that the `commerce-extensibility` server shows **connected**; if not, try restarting Claude Code.
+
 ### Step 1: Validate the environment
 
-Open your `config.json` file and verify that the values for `commerce-core-endpoint` and `commerce-endpoint` point to your Adobe Commerce as a Cloud Service GraphQL endpoint (provided to you for this lab).
+First copy `demo-config.json` to `config.json`:
+
+```bash
+cp demo-config.json config.json
+```
+
+Open `config.json` and replace the values of `commerce-core-endpoint` and `commerce-endpoint` (under `public.default`) with your Adobe Commerce as a Cloud Service GraphQL endpoint. Replace `<your-instance-id>` with your Commerce instance id:
 
 ```json
-{
-  "commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
-  "commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql"
-}
+"commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
+"commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/<your-instance-id>/graphql",
 ```
+
+Leave the rest of the file (headers, analytics, plugins) unchanged.
 
 ### Step 2: Provide the initial prompt
 
@@ -525,7 +652,7 @@ Use the following tips if you encounter issues during the lab.
 | Proxy returns 401 from the external API | The `Authorization` header is missing from requests the extension sends to the external API. | Verify that the Bearer token from `STOCK_NOTIFICATIONS.md` is stored in your `.env` file and passed as an action parameter. Check that the proxy action includes the `Authorization` header when calling the external API. |
 | Proxy returns 403 from the external API | The API key is incorrect. | Verify the API key in your `.env` file matches the value in `STOCK_NOTIFICATIONS.md`. |
 | Proxy returns 400 from the external API | Invalid request parameters or missing required fields. | Refer to `STOCK_NOTIFICATIONS.md` for the correct request format and required fields for each endpoint. The proxy must forward `email` and `subscribed` fields in the request body. |
-| Deployment command fails | OAuth credentials not synced before deploy. | Run `npm run sync-oauth-credentials` before `aio app deploy`. The `.env` file and workspace connection are handled by `app-setup`, but OAuth sync must be run separately. |
+| Deployment command fails | The `.env` file is missing or incomplete. | Re-run `aio commerce extensibility app-setup` if the file is missing. Verify that all required variables (OAuth credentials, Commerce URLs, Stock Notifications API key) are populated. |
 | Back-in-stock events do not trigger | Event onboarding or subscription was not completed. | Verify that you ran `npm run onboard` and `npm run commerce-event-subscribe`. Check that `workspace.json` is in the correct location and that the Commerce Events module is enabled. |
 | Stock status payload uses unexpected types | Commerce may send `is_in_stock` as a string (`"1"`) instead of a boolean (`true`). | Ask the agent to check the consumer code for strict type comparisons and update it to handle both formats. |
 
