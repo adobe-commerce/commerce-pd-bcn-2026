@@ -654,6 +654,7 @@ Use the following tips if you encounter issues during the lab.
 | Subscription form does not appear on PDP | The form visibility logic is not detecting out-of-stock status correctly. | Verify that the form uses the selected variant's `inStock` value. For configurable products, the form should react to variant selection changes. |
 | Form submits but returns an error | The API base URL placeholder is not configured or contains an incorrect URL. | Check the global placeholder value and confirm it matches your deployed App Builder runtime URL. |
 | Form shows for in-stock products | The stock status check is using the wrong data source or not updating on variant change. | Ask the agent to verify the event subscription for product data changes and ensure `inStock` is read from the correct payload. |
+| Subscription or other extension `fetch` from the storefront fails; console CORS error: `Access-Control-Allow-Origin` has multiple values (`*,*`) | BFF web actions set CORS headers that Adobe I/O Runtime already adds, producing duplicate values the browser rejects. | Open the **`extension`** project in Claude Code, paste the console error into the chat, and ask the agent to remove redundant CORS headers from the affected web actions. Redeploy with `aio app deploy` and retest. |
 
 ---
 
