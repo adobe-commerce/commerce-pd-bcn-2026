@@ -257,6 +257,12 @@ you do any work.
 
 The agent returns with a series of questions it needs to answer before it can start forming a solution. The following example shows typical questions and answers. Your agent may ask different questions, but the topics are generally the same.
 
+> **Tip:** If you are unsure how to answer every question or you are short on time, you can tell the agent something like the following:
+>
+> ```text
+> Answer these questions yourself using your best judgement. This is just a PoC, the simpler the better.
+> ```
+
 **Example agent questions:**
 
 1. **REST API — host and consumers** — Should the REST API be part of this App Builder app (web actions on Adobe I/O Runtime) that storefronts call? Who calls it (EDS Storefront, custom/headless storefront, or both)? Do you need CORS or public (unauthenticated) access?

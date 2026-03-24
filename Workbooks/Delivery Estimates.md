@@ -271,6 +271,12 @@ before you do any work.
 
 The agent returns with a series of clarifying questions covering topics such as target environment (PaaS vs SaaS), scope (standalone BFF action, webhook enrichment, or both), origin address source, caching strategy, and testing preference. The following example shows typical questions and answers. Your agent may ask different questions, but the topics are generally the same.
 
+> **Tip:** If you are unsure how to answer every question or you are short on time, you can tell the agent something like the following:
+>
+> ```text
+> Answer these questions yourself using your best judgement. This is just a PoC, the simpler the better.
+> ```
+
 **Example agent questions:**
 
 1. **Target environment** — Are you building for PaaS (on-premise) or SaaS (Adobe Commerce as a Cloud Service)?
