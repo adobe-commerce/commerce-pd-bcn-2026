@@ -4,6 +4,7 @@ This lab walks you through building Adobe Commerce as a Cloud Service extensions
 
 ## Prerequisites
 
+- **This repository** — Clone it locally so you have the setup scripts, workbooks, and API contracts (for example: `git clone https://github.com/adobe-commerce/commerce-pd-bcn-2026.git`).
 - **Node.js 22** — Required by the Adobe I/O CLI tooling. Use [n](https://www.npmjs.com/package/n) or [nvm](https://github.com/nvm-sh/nvm) to switch versions if needed.
 - **npm 9+** and **Git**
 - **Claude Code CLI** — Install [Claude Code](https://docs.anthropic.com/en/docs/claude-code) before starting the lab. It is not installed by the setup script or `app-setup`.
