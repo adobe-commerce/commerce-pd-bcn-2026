@@ -113,7 +113,7 @@ When prompted:
 3. **Select your coding agent** — Choose **Claude Code**.
 4. **Select your organization, project, and workspace** — Select **Adobe Commerce Labs** IMS Org, then the Dev Console project that matches your seat number (e.g. **PD 26 BCN 99**), and **Stage** as the workspace.
 5. **Select your Commerce instance** — Choose the instance that matches your seat number (e.g. seat **99** → **PDBCN99**).
-6. **Enter the event prefix for your workspace** — Use the prefix that matches your seat number (e.g. seat **99** → `pdbcn99`). Use only letters, numbers, and underscores.
+6. **Enter the event prefix for your workspace** — Use the fixed pattern `pdbcnXX_<workspace>`: your two-digit seat number as `XX`, then an underscore, then the workspace name in lowercase (must match the workspace you chose above). For example, seat **99** on **Stage** → `pdbcn99_stage`. Use only letters, numbers, and underscores.
 
 After the command completes, create `extension/.claude` if it does not exist — the starter kit does not create it — then save the configuration below to `extension/.claude/settings.local.json`. If the file is not in that path, Claude Code may not load the Foundry settings and can prompt for a login method instead.
 
@@ -199,7 +199,7 @@ claude
 When prompted:
 
 - **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
-- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
+- **MCP** — When prompted about the **commerce-extensibility** MCP defined in `.mcp.json`, select **2. Use this MCP server**.
 
 **Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
 
@@ -467,7 +467,7 @@ claude
 When prompted:
 
 - **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
-- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
+- **MCP** — When prompted about the **commerce-extensibility** MCP defined in `.mcp.json`, select **2. Use this MCP server**.
 
 **Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
 
@@ -699,6 +699,7 @@ Use the following tips if you encounter issues during the lab.
 | Checkout delivery dates not appearing on first load        | The `checkout/updated` event listener was registered after `checkout/initialized` had already fired, so the initial data was missed.        | Add a `checkout/initialized` listener with `{ eager: true }` to catch events emitted before registration. Keep the `checkout/updated` listener for subsequent changes. |
 | Cart delivery estimate not appearing                       | `block.appendChild(fragment)` moves all children out of the fragment, so `fragment.querySelector('.cart__delivery-estimate')` returns null. | Query from `block` instead of `fragment` after the append operation.                                                                                                   |
 | Flat Rate shipping shows no delivery date at checkout      | By design — `CARRIER_MAP` only maps DPS to standard and Fedex to express. Flat Rate has no corresponding carrier in the external API.       | Not a bug. To add estimates for other carriers, extend the `CARRIER_MAP` in `scripts/delivery-estimates.js` and configure the carrier in the backend extension.        |
+| PDP, cart, or checkout calls to the delivery-estimates BFF fail from `localhost:3000`; console CORS error: `Access-Control-Allow-Origin` has multiple values (`*,*`) | BFF web actions set CORS headers that Adobe I/O Runtime already adds, producing duplicate values the browser rejects. | Open the **`extension`** project in Claude Code, paste the console error into the chat, and ask the agent to remove redundant CORS headers from the affected web actions. Redeploy with `aio app deploy` and retest. |
 
 
 ### Commerce SaaS sandbox

@@ -108,7 +108,7 @@ When prompted:
 3. **Select your coding agent** — Choose **Claude Code**.
 4. **Select your organization, project, and workspace** — Select **Adobe Commerce Labs** IMS Org, then the Dev Console project that matches your seat number (e.g. **PD 26 BCN 99**), and **Stage** as the workspace.
 5. **Select your Commerce instance** — Choose the instance that matches your seat number (e.g. seat **99** → **PDBCN99**).
-6. **Enter the event prefix for your workspace** — Use the prefix that matches your seat number (e.g. seat **99** → `pdbcn99`). Use only letters, numbers, and underscores.
+6. **Enter the event prefix for your workspace** — Use the fixed pattern `pdbcnXX_<workspace>`: your two-digit seat number as `XX`, then an underscore, then the workspace name in lowercase (must match the workspace you chose above). For example, seat **99** on **Stage** → `pdbcn99_stage`. Use only letters, numbers, and underscores.
 
 After the command completes, rename `AGENTS.md` to `CLAUDE.md` in the project directory so Claude Code can use it as its instructions file:
 
@@ -180,7 +180,7 @@ claude
 When prompted:
 
 - **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
-- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
+- **MCP** — When prompted about the **commerce-extensibility** MCP defined in `.mcp.json`, select **2. Use this MCP server**.
 
 **Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
 
@@ -462,7 +462,7 @@ claude
 When prompted:
 
 - **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
-- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
+- **MCP** — When prompted about the **commerce-extensibility** MCP defined in `.mcp.json`, select **2. Use this MCP server**.
 
 **Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
 
@@ -654,6 +654,7 @@ Use the following tips if you encounter issues during the lab.
 | Subscription form does not appear on PDP | The form visibility logic is not detecting out-of-stock status correctly. | Verify that the form uses the selected variant's `inStock` value. For configurable products, the form should react to variant selection changes. |
 | Form submits but returns an error | The API base URL placeholder is not configured or contains an incorrect URL. | Check the global placeholder value and confirm it matches your deployed App Builder runtime URL. |
 | Form shows for in-stock products | The stock status check is using the wrong data source or not updating on variant change. | Ask the agent to verify the event subscription for product data changes and ensure `inStock` is read from the correct payload. |
+| Subscription or other extension `fetch` from the storefront fails; console CORS error: `Access-Control-Allow-Origin` has multiple values (`*,*`) | BFF web actions set CORS headers that Adobe I/O Runtime already adds, producing duplicate values the browser rejects. | Open the **`extension`** project in Claude Code, paste the console error into the chat, and ask the agent to remove redundant CORS headers from the affected web actions. Redeploy with `aio app deploy` and retest. |
 
 ---
 

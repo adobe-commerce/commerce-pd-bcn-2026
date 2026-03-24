@@ -108,7 +108,7 @@ When prompted:
 3. **Select your coding agent** — Choose **Claude Code**.
 4. **Select your organization, project, and workspace** — Select **Adobe Commerce Labs** IMS Org, then the Dev Console project that matches your seat number (e.g. **PD 26 BCN 99**), and **Stage** as the workspace.
 5. **Select your Commerce instance** — Choose the instance that matches your seat number (e.g. seat **99** → **PDBCN99**).
-6. **Enter the event prefix for your workspace** — Use the prefix that matches your seat number (e.g. seat **99** → `pdbcn99`). Use only letters, numbers, and underscores.
+6. **Enter the event prefix for your workspace** — Use the fixed pattern `pdbcnXX_<workspace>`: your two-digit seat number as `XX`, then an underscore, then the workspace name in lowercase (must match the workspace you chose above). For example, seat **99** on **Stage** → `pdbcn99_stage`. Use only letters, numbers, and underscores.
 
 After the command completes, rename `AGENTS.md` to `CLAUDE.md` in the project directory so Claude Code can use it as its instructions file:
 
@@ -180,7 +180,7 @@ claude
 When prompted:
 
 - **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
-- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
+- **MCP** — When prompted about the **commerce-extensibility** MCP defined in `.mcp.json`, select **2. Use this MCP server**.
 
 **Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
 
@@ -445,7 +445,7 @@ claude
 When prompted:
 
 - **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
-- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
+- **MCP** — When prompted about the **commerce-extensibility** MCP defined in `.mcp.json`, select **2. Use this MCP server**.
 
 **Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
 
@@ -603,9 +603,11 @@ Use the following tips if you encounter issues during the lab.
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| Block fails to load with Access-Control-Allow-Origin CORS error in the browser console (fix in App Builder actions) | The App Builder action manually sets `Access-Control-Allow-Origin`: `*` in its response headers, but the App Builder web action runtime also adds the same header automatically. Browsers reject responses with duplicate CORS headers (`*,*`). | Remove the manual `Access-Control-Allow-Origin`: `*` entry from the headers object in every action's response. The runtime adds it automatically — setting it explicitly creates the duplicate. Redeploy all affected actions after the change. |
+| Reviews/Q&A block fails or shows a message such as "Could not load reviews at this time"; browser console reports CORS blocked with `Access-Control-Allow-Origin` containing multiple values (`*,*`) when `fetch` targets your App Builder URL from `http://localhost:3000` | BFF web actions set CORS response headers (for example `Access-Control-Allow-Origin: *`) that Adobe I/O Runtime already adds. The browser sees duplicate values and rejects the response. | Open the **`extension`** project in Claude Code, paste the browser console error into the chat, and ask the agent to remove redundant CORS headers from the affected web actions. Redeploy with `aio app deploy` and retest the storefront. |
 | Block does not render on test page | The block element is nested inside an extra `div`, so after `decorateSections` the block selector (`div.section > div > div`) does not match. | Make the block a direct child of the section. Structure: `section > div.product-review` (or equivalent block class). Avoid `section > div > div.product-review`. |
 | Invalid CSS tokens | The block uses design tokens that do not exist in `styles/styles.css` (for example, `--color-error-100`, `--type-detail-font-size`). | Ask the agent to validate tokens against the project's `styles/styles.css` and replace invalid tokens with existing ones (for example, `--color-alert-*`, `--type-details-caption-*`). |
+
+> **Example (console):** `Access to fetch at 'https://…adobeioruntime.net/…/product-ugc/ADB153' from origin 'http://localhost:3000' has been blocked by CORS policy: The 'Access-Control-Allow-Origin' header contains multiple values '*,*'…`
 
 ---
 
