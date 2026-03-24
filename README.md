@@ -4,6 +4,7 @@ This lab walks you through building Adobe Commerce as a Cloud Service extensions
 
 ## Prerequisites
 
+- **This repository** — Clone it locally so you have the setup scripts, workbooks, and API contracts (for example: `git clone https://github.com/adobe-commerce/commerce-pd-bcn-2026.git`).
 - **Node.js 22** — Required by the Adobe I/O CLI tooling. Use [n](https://www.npmjs.com/package/n) or [nvm](https://github.com/nvm-sh/nvm) to switch versions if needed.
 - **npm 9+** and **Git**
 - **Claude Code CLI** — Install [Claude Code](https://docs.anthropic.com/en/docs/claude-code) before starting the lab. It is not installed by the setup script or `app-setup`.
@@ -12,11 +13,11 @@ This lab walks you through building Adobe Commerce as a Cloud Service extensions
 
 Each participant is assigned a **seat number** (01–35). Use it to identify your resources:
 
-| Resource | Naming convention | Example (seat 07) |
+| Resource | Naming convention | Example (seat 99) |
 |----------|-------------------|--------------------|
-| Dev Console project | `PD 26 BCN XX` | `PD 26 BCN 07` |
-| ACCS instance | `PDBCNXX` | `PDBCN07` |
-| Adobe I/O email | `pd-bcn-XX@adobeeventlab.com` | `pd-bcn-07@adobeeventlab.com` |
+| Dev Console project | `PD 26 BCN XX` | `PD 26 BCN 99` |
+| ACCS instance | `PDBCNXX` | `PDBCN99` |
+| Adobe I/O email | `pd-bcn-XX@adobeeventlab.com` | `pd-bcn-99@adobeeventlab.com` |
 
 The password and Claude Code API key are provided during the lab.
 

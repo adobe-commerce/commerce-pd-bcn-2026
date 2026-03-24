@@ -15,11 +15,11 @@ You build two parts:
 
 Each participant is assigned a **seat number** (01–35). Use your seat number to identify the Dev Console project and ACCS instance that belong to you:
 
-| Resource | Naming convention | Example (seat 07) |
+| Resource | Naming convention | Example (seat 99) |
 |----------|-------------------|--------------------|
-| Dev Console project | `PD 26 BCN XX` | `PD 26 BCN 07` |
-| ACCS instance | `PDBCNXX` | `PDBCN07` |
-| Adobe I/O email | `pd-bcn-XX@adobeeventlab.com` | `pd-bcn-07@adobeeventlab.com` |
+| Dev Console project | `PD 26 BCN XX` | `PD 26 BCN 99` |
+| ACCS instance | `PDBCNXX` | `PDBCN99` |
+| Adobe I/O email | `pd-bcn-XX@adobeeventlab.com` | `pd-bcn-99@adobeeventlab.com` |
 
 The following artifacts are provided to you for this lab. You do not need to create them yourself.
 
@@ -94,7 +94,10 @@ Once the CLI confirms a successful login, open the [Adobe Developer Console](htt
 
 The `aio commerce extensibility app-setup` command handles the entire project setup in one step. It prompts you to select a starter kit, project directory name, and coding agent, lets you select your organization, project, and workspace, then clones the starter kit, connects the local workspace to the Dev Console workspace, configures `.env` with the necessary fields, subscribes to required services, installs AI coding tools, and runs `npm install`.
 
+Run the command from the root of your cloned lab repository (the folder that contains `pd-bcn-setup.sh`):
+
 ```bash
+cd commerce-pd-bcn-2026
 aio commerce extensibility app-setup
 ```
 
@@ -103,9 +106,9 @@ When prompted:
 1. **Select the starter kit** — Choose **Integration Starter Kit**.
 2. **Enter a folder name** — Use `extension`.
 3. **Select your coding agent** — Choose **Claude Code**.
-4. **Select your organization, project, and workspace** — Select **Adobe Commerce Labs** IMS Org, then the Dev Console project that matches your seat number (e.g. **PD 26 BCN 07**), and **Stage** as the workspace.
-5. **Select your Commerce instance** — Choose the instance that matches your seat number (e.g. seat **07** → **PDBCN07**).
-6. **Enter the event prefix for your workspace** — Use the prefix that matches your seat number (e.g. seat **07** → `pdbcn07`). Use only letters, numbers, and underscores.
+4. **Select your organization, project, and workspace** — Select **Adobe Commerce Labs** IMS Org, then the Dev Console project that matches your seat number (e.g. **PD 26 BCN 99**), and **Stage** as the workspace.
+5. **Select your Commerce instance** — Choose the instance that matches your seat number (e.g. seat **99** → **PDBCN99**).
+6. **Enter the event prefix for your workspace** — Use the prefix that matches your seat number (e.g. seat **99** → `pdbcn99`). Use only letters, numbers, and underscores.
 
 After the command completes, rename `AGENTS.md` to `CLAUDE.md` in the project directory so Claude Code can use it as its instructions file:
 
@@ -115,7 +118,15 @@ mv extension/AGENTS.md extension/CLAUDE.md
 
 > **Windows:** `move extension\AGENTS.md extension\CLAUDE.md`
 
-Save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
+The starter kit does not create `.claude` under `extension` — create that directory first if it does not exist. If `settings.local.json` is not at `extension/.claude/settings.local.json`, Claude Code may not load the Foundry settings and can prompt for a login method instead.
+
+```bash
+mkdir -p extension/.claude
+```
+
+> **Windows:** `mkdir extension\.claude`
+
+Save the following configuration to `extension/.claude/settings.local.json`:
 
 ```json
 {
@@ -246,6 +257,12 @@ you do any work.
 
 The agent returns with a series of questions it needs to answer before it can start forming a solution. The following example shows typical questions and answers. Your agent may ask different questions, but the topics are generally the same.
 
+> **Tip:** If you are unsure how to answer every question or you are short on time, you can tell the agent something like the following:
+>
+> ```text
+> Answer these questions yourself using your best judgement. This is just a PoC, the simpler the better.
+> ```
+
 **Example agent questions:**
 
 1. **REST API — host and consumers** — Should the REST API be part of this App Builder app (web actions on Adobe I/O Runtime) that storefronts call? Who calls it (EDS Storefront, custom/headless storefront, or both)? Do you need CORS or public (unauthenticated) access?
@@ -361,7 +378,13 @@ When prompted:
 2. **Enter a folder name** — Use `storefront`.
 3. **Select your coding agent** — Choose **Claude Code**.
 
-After the command completes, save the following Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory:
+After the command completes, create `storefront/.claude` if it does not exist — the starter kit does not create it — then save the configuration below to `storefront/.claude/settings.local.json`. If the file is not in that path, Claude Code may not load the Foundry settings and can prompt for a login method instead.
+
+```bash
+mkdir -p storefront/.claude
+```
+
+> **Windows:** `mkdir storefront\.claude`
 
 ```json
 {
