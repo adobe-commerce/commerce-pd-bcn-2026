@@ -115,7 +115,13 @@ When prompted:
 5. **Select your Commerce instance** — Choose the instance that matches your seat number (e.g. seat **99** → **PDBCN99**).
 6. **Enter the event prefix for your workspace** — Use the prefix that matches your seat number (e.g. seat **99** → `pdbcn99`). Use only letters, numbers, and underscores.
 
-After the command completes, save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
+After the command completes, create `extension/.claude` if it does not exist — the starter kit does not create it — then save the configuration below to `extension/.claude/settings.local.json`. If the file is not in that path, Claude Code may not load the Foundry settings and can prompt for a login method instead.
+
+```bash
+mkdir -p extension/.claude
+```
+
+> **Windows:** `mkdir extension\.claude`
 
 ```json
 {
@@ -414,7 +420,13 @@ cp extension/docs/STOREFRONT_API_SPEC.md storefront/docs/STOREFRONT_API_SPEC.md
 
 > **Windows:** `copy extension\docs\STOREFRONT_API_SPEC.md storefront\docs\STOREFRONT_API_SPEC.md`
 
-Save the following Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory:
+Create `storefront/.claude` if it does not exist — the starter kit does not create it — then save the configuration below to `storefront/.claude/settings.local.json`. If the file is not in that path, Claude Code may not load the Foundry settings and can prompt for a login method instead.
+
+```bash
+mkdir -p storefront/.claude
+```
+
+> **Windows:** `mkdir storefront\.claude`
 
 ```json
 {

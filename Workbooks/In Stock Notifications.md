@@ -118,7 +118,15 @@ mv extension/AGENTS.md extension/CLAUDE.md
 
 > **Windows:** `move extension\AGENTS.md extension\CLAUDE.md`
 
-Save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
+The starter kit does not create `.claude` under `extension` — create that directory first if it does not exist. If `settings.local.json` is not at `extension/.claude/settings.local.json`, Claude Code may not load the Foundry settings and can prompt for a login method instead.
+
+```bash
+mkdir -p extension/.claude
+```
+
+> **Windows:** `mkdir extension\.claude`
+
+Save the following configuration to `extension/.claude/settings.local.json`:
 
 ```json
 {
@@ -415,7 +423,13 @@ mv storefront/AGENTS.md storefront/CLAUDE.md
 
 > **Windows:** `move storefront\AGENTS.md storefront\CLAUDE.md`
 
-Save the following Claude Code configuration to `.claude/settings.local.json` in the `storefront` project directory:
+Create `storefront/.claude` if it does not exist — the starter kit does not create it — then save the configuration below to `storefront/.claude/settings.local.json`. If the file is not in that path, Claude Code may not load the Foundry settings and can prompt for a login method instead.
+
+```bash
+mkdir -p storefront/.claude
+```
+
+> **Windows:** `mkdir storefront\.claude`
 
 ```json
 {
