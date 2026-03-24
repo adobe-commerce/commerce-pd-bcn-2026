@@ -16,11 +16,11 @@ You build two parts:
 Each participant is assigned a **seat number** (01–35). Use your seat number to identify the Dev Console project and ACCS instance that belong to you:
 
 
-| Resource            | Naming convention             | Example (seat 07)             |
+| Resource            | Naming convention             | Example (seat 99)             |
 | ------------------- | ----------------------------- | ----------------------------- |
-| Dev Console project | `PD 26 BCN XX`                | `PD 26 BCN 07`                |
-| ACCS instance       | `PDBCNXX`                     | `PDBCN07`                     |
-| Adobe I/O email     | `pd-bcn-XX@adobeeventlab.com` | `pd-bcn-07@adobeeventlab.com` |
+| Dev Console project | `PD 26 BCN XX`                | `PD 26 BCN 99`                |
+| ACCS instance       | `PDBCNXX`                     | `PDBCN99`                     |
+| Adobe I/O email     | `pd-bcn-XX@adobeeventlab.com` | `pd-bcn-99@adobeeventlab.com` |
 
 
 The following artifacts are provided to you for this lab. You do not need to create them yourself.
@@ -108,9 +108,9 @@ When prompted:
 1. **Select the starter kit** — Choose **Checkout Starter Kit**.
 2. **Enter a folder name** — Use `extension`.
 3. **Select your coding agent** — Choose **Claude Code**.
-4. **Select your organization, project, and workspace** — Select **Adobe Commerce Labs** IMS Org, then the Dev Console project that matches your seat number (e.g. **PD 26 BCN 07**), and **Stage** as the workspace.
-5. **Select your Commerce instance** — Choose the instance that matches your seat number (e.g. seat **07** → **PDBCN07**).
-6. **Enter the event prefix for your workspace** — Use the prefix that matches your seat number (e.g. seat **07** → `pdbcn07`). Use only letters, numbers, and underscores.
+4. **Select your organization, project, and workspace** — Select **Adobe Commerce Labs** IMS Org, then the Dev Console project that matches your seat number (e.g. **PD 26 BCN 99**), and **Stage** as the workspace.
+5. **Select your Commerce instance** — Choose the instance that matches your seat number (e.g. seat **99** → **PDBCN99**).
+6. **Enter the event prefix for your workspace** — Use the prefix that matches your seat number (e.g. seat **99** → `pdbcn99`). Use only letters, numbers, and underscores.
 
 After the command completes, save the following Claude Code configuration to `.claude/settings.local.json` in the `extension` project directory:
 
