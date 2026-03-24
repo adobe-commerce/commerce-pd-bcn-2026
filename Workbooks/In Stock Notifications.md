@@ -180,7 +180,7 @@ claude
 When prompted:
 
 - **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
-- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
+- **MCP** — When prompted about the **commerce-extensibility** MCP defined in `.mcp.json`, select **2. Use this MCP server**.
 
 **Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
 
@@ -462,7 +462,7 @@ claude
 When prompted:
 
 - **Workspace access** — Reply **Yes, I trust this folder** when Claude CLI asks for access to the workspace.
-- **MCP** — Accept the use of the **commerce-extensibility** MCP defined in `.mcp.json`.
+- **MCP** — When prompted about the **commerce-extensibility** MCP defined in `.mcp.json`, select **2. Use this MCP server**.
 
 **Verify context.** In the Claude Code prompt, run `/context` and confirm that the following appear:
 
