@@ -99,7 +99,10 @@ Once the CLI confirms a successful login, open the [Adobe Developer Console](htt
 
 The `aio commerce extensibility app-setup` command handles the entire project setup in one step. It prompts you to select a starter kit, project directory name, and coding agent, lets you select your organization, project, and workspace, then clones the starter kit, connects the local workspace to the Dev Console workspace, configures `.env` with the necessary fields, subscribes to required services, installs AI coding tools, and runs `npm install`.
 
+Run the command from the root of your cloned lab repository (the folder that contains `pd-bcn-setup.sh`):
+
 ```bash
+cd commerce-pd-bcn-2026
 aio commerce extensibility app-setup
 ```
 
