@@ -34,6 +34,43 @@ The following artifacts are provided to you for this lab. You do not need to cre
 | **`SHIPPING_ESTIMATES.md`**                    | The full API contract for the dummy delivery estimate API (endpoint, auth, request/response schemas, error reference, edge cases). |
 | **`pd-bcn-setup.sh`**                          | A setup script that validates prerequisites and installs CLI tooling.                                                              |
 
+---
+
+## Solution architecture overview
+
+> **Note:** The extension is built with an AI-assisted workflow, so your code layout and names may differ from what follows. The diagram and table describe the **extension patterns** the exercise targets—those relationships should still be recognizable in your solution.
+
+```mermaid
+flowchart TB
+  subgraph SF["Storefront (Edge Delivery)"]
+    SB["Browser · PDP · cart · checkout UI"]
+  end
+  subgraph AB["App Builder · I/O Runtime"]
+    BFF["get-delivery-estimates · public BFF"]
+    WH["shipping-methods · webhook action"]
+  end
+  subgraph COMM["Adobe Commerce (ACCS)"]
+    CHK["Checkout · out-of-process shipping rates"]
+  end
+  subgraph TP["3rd-party system"]
+    SE["Shipping Estimates API"]
+  end
+
+  SB -->|"HTTPS · GET/POST BFF"| BFF
+  BFF -->|"HTTPS · estimates"| SE
+
+  CHK -->|"Commerce Webhook · get_rates (signed, synchronous)"| WH
+  WH -->|"HTTPS · estimates"| SE
+  WH -->|"Same HTTP response · operations + additional_data"| CHK
+
+  SB -.->|"HTTPS · GraphQL · catalog / cart / checkout"| CHK
+```
+
+| Pattern | In this solution |
+|-----------|------------------|
+| **BFF (App Builder)** | Public `get-delivery-estimates` for PDP/cart → Shipping Estimates API (server-side). |
+| **Events** | None |
+| **Webhooks** | Commerce calls `shipping-methods` at checkout (`get_rates`); the HTTP response returns operations with `additional_data` on shipping methods. |
 
 ---
 

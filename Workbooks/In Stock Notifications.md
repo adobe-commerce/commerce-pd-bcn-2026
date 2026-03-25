@@ -33,6 +33,50 @@ The following artifacts are provided to you for this lab. You do not need to cre
 
 ---
 
+## Solution architecture overview
+
+> **Note:** The extension is built with an AI-assisted workflow, so your code layout and names may differ from what follows. The diagram and table describe the **extension patterns** the exercise targets—those relationships should still be recognizable in your solution.
+
+```mermaid
+flowchart TB
+  subgraph SF["Storefront (Edge Delivery)"]
+    SB["Browser · PDP subscribe form"]
+  end
+  subgraph AB["App Builder · I/O Runtime"]
+    PUB["Public actions · check / subscribe / unsubscribe"]
+    CONS["Stock event consumer → back-in-stock pipeline"]
+    SCH["Scheduled action · ~15 min"]
+  end
+  subgraph COMM["Adobe Commerce (ACCS)"]
+    CORE["Core · inventory"]
+    EMIT["Observer event · cataloginventory_stock_item_save_commit_after"]
+  end
+  subgraph TP["3rd-party system"]
+    NAPI["Stock Notifications API"]
+  end
+
+  SB -->|"HTTPS"| PUB
+  PUB -->|"HTTPS · proxy + server auth"| NAPI
+
+  CORE --> EMIT
+  EMIT -->|"Adobe I/O Events"| CONS
+  CONS -->|"REST · OAuth · inventory / SKU resolution"| CORE
+  CONS -->|"HTTPS · notify"| NAPI
+
+  SCH -->|"REST · OAuth · stock check per tracked SKU"| CORE
+  SCH -->|"HTTPS · notify when back in stock"| NAPI
+```
+
+| Pattern | In this solution |
+|-----------|------------------|
+| **BFF (App Builder)** | Public check / subscribe / unsubscribe → Stock Notifications API; auth server-side. |
+| **Events** | Stock observer → I/O Events → consumer / back-in-stock pipeline. |
+| **Scheduled action (App Builder)** | Periodic Runtime job re-checks stock for tracked SKUs; complements events. |
+| **Webhooks** | None |
+| **App Builder → Commerce** | REST from consumer and scheduler; event provider and subscriptions in Commerce. |
+
+---
+
 ## Setup
 
 ### Prerequisites
