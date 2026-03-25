@@ -33,6 +33,38 @@ The following artifacts are provided to you for this lab. You do not need to cre
 
 ---
 
+## Solution architecture overview
+
+> **Note:** The extension is built with an AI-assisted workflow, so your code layout and names may differ from what follows. The diagram and table describe the **extension patterns** the exercise targets—those relationships should still be recognizable in your solution.
+
+```mermaid
+flowchart TB
+  subgraph SF["Storefront (Edge Delivery)"]
+    B["Browser · product details block"]
+  end
+  subgraph AB["App Builder · I/O Runtime"]
+    W["Public web actions · ugc/* proxy"]
+  end
+  subgraph TP["3rd-party system"]
+    UGC["Product UGC API"]
+  end
+  subgraph COMM["Adobe Commerce (ACCS)"]
+    C["GraphQL · catalog / cart"]
+  end
+
+  B -->|"HTTPS · fetch reviews and Q&A"| W
+  W -->|"HTTPS · Bearer token server-side"| UGC
+  B -.->|"HTTPS · GraphQL · PDP product context"| C
+```
+
+| Pattern | In this solution |
+|-----------|------------------|
+| **BFF (App Builder)** | Public web actions → UGC API; Bearer token server-side only. |
+| **Events** | None |
+| **Webhooks** | None |
+
+---
+
 ## Setup
 
 ### Prerequisites
